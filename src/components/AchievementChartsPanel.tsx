@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, PieChart as PieChartIcon } from 'lucide-react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
-import { ComputedStats, MassarMetadata } from '../types/report';
+import { ComputedStats, MassarMetadata, TemplateStyleConfig } from '../types/report';
+import { resolveBracketDisplayColor } from '../data/presets';
 
 interface AchievementChartsPanelProps {
   stats: ComputedStats;
   metadata: MassarMetadata;
   passThreshold: number;
+  styleConfig?: TemplateStyleConfig;
 }
 
 interface ChartDatum {
@@ -18,8 +20,6 @@ interface ChartDatum {
   color: string;
   isEmpty?: boolean;
 }
-
-const BRACKET_PALETTE = ['#dc2626', '#ea580c', '#2563eb', '#0d9488', '#16a34a', '#7c3aed'];
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -65,14 +65,15 @@ export const AchievementChartsPanel: React.FC<AchievementChartsPanelProps> = ({
   stats,
   metadata,
   passThreshold,
+  styleConfig,
 }) => {
   const [isExpanded, setIsExpanded] = useState(true);
+  const accentColor = styleConfig?.accentColor || '#0f766e';
 
   const bracketLegendData = useMemo<ChartDatum[]>(() => {
     return [...stats.bracketsBreakdown].reverse().map((item, idx, arr) => {
       const originalIdx = arr.length - 1 - idx;
-      const color =
-        item.bracket.colorHex || BRACKET_PALETTE[originalIdx % BRACKET_PALETTE.length];
+      const color = resolveBracketDisplayColor(item.bracket, originalIdx, styleConfig);
       return {
         id: item.bracket.id,
         name: item.bracket.appreciation,
@@ -82,7 +83,7 @@ export const AchievementChartsPanel: React.FC<AchievementChartsPanelProps> = ({
         color,
       };
     });
-  }, [stats.bracketsBreakdown]);
+  }, [stats.bracketsBreakdown, styleConfig]);
 
   const bracketPieData = useMemo<ChartDatum[]>(() => {
     const active = bracketLegendData.filter((d) => d.value > 0);
@@ -109,7 +110,7 @@ export const AchievementChartsPanel: React.FC<AchievementChartsPanelProps> = ({
         name: `الحاصلون على المعدل (≥ ${passThreshold})`,
         value: stats.passed,
         percentage: baseTotal > 0 ? (stats.passed / baseTotal) * 100 : 0,
-        color: '#0f766e',
+        color: accentColor,
       },
       {
         id: 'below',
@@ -129,7 +130,7 @@ export const AchievementChartsPanel: React.FC<AchievementChartsPanelProps> = ({
       });
     }
     return items;
-  }, [stats.passed, stats.failed, stats.absent, stats.total, stats.present, passThreshold]);
+  }, [stats.passed, stats.failed, stats.absent, stats.total, stats.present, passThreshold, accentColor]);
 
   const passPieData = useMemo<ChartDatum[]>(() => {
     const active = passLegendData.filter((d) => d.value > 0);

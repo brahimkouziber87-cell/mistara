@@ -942,8 +942,14 @@ export const IndividualRemediationCardsSheet: React.FC<
                         </div>
 
                         {/* Remediation Action Plan */}
-                        <div className="rounded border border-teal-200/80 bg-teal-50/30 px-2 py-1">
-                          <div className="font-extrabold text-teal-950">
+                        <div
+                          className="rounded border px-2 py-1"
+                          style={{
+                            borderColor: `${secondaryAccent}40`,
+                            backgroundColor: `${secondaryAccent}0c`,
+                          }}
+                        >
+                          <div className="font-extrabold" style={{ color: secondaryAccent }}>
                             {labels.cardActionPlanTitle}
                           </div>
                           <p className="mt-0.5 font-semibold leading-snug text-slate-900 line-clamp-2">
@@ -1175,40 +1181,42 @@ export function buildRemediationCardsWordSectionHtml(
 
   const textAlign = labels.dir === 'rtl' ? 'right' : 'left';
   const oppAlign = labels.dir === 'rtl' ? 'left' : 'right';
-  const cardsHtml = cardsData
-    .map(
-      (c, i) => `
-      <div style="border:1.5px solid ${accent}; border-radius:6px; padding:10px; margin-bottom:12px; page-break-inside:avoid; direction:${labels.dir}; text-align:${textAlign}; font-family:${wordFont};">
-        <table style="width:100%; border-collapse:collapse; margin-bottom:6px; border-bottom:1px solid #cbd5e1; padding-bottom:4px;">
+  const secondaryAccent = template.styleConfig.secondaryAccent || '#0f766e';
+  const cardsPerPage =
+    config.cardsPerSheet === 2 ? 2 : config.cardsPerSheet === 3 ? 3 : 4;
+
+  const renderSingleWordCard = (c: (typeof cardsData)[number], globalIndex: number) => `
+      <div style="border:1.5px solid ${accent}; border-radius:6px; padding:9px; margin-bottom:10px; page-break-inside:avoid; direction:${labels.dir}; text-align:${textAlign}; font-family:${wordFont};">
+        <table style="width:100%; border-collapse:collapse; margin-bottom:5px; border-bottom:1px solid #cbd5e1; padding-bottom:4px;">
           <tr>
-            <td style="font-weight:bold; font-size:11pt; color:${accent};">
-              ${esc(labels.cardBadgePrefix)}${i + 1} — ${esc(c.groupLabel)}
+            <td style="font-weight:bold; font-size:10.5pt; color:${accent};">
+              ${esc(labels.cardBadgePrefix)}${globalIndex + 1} — ${esc(c.groupLabel)}
             </td>
-            <td style="text-align:${oppAlign}; font-size:9pt; color:#475569;">
+            <td style="text-align:${oppAlign}; font-size:8.5pt; color:#475569;">
               ${esc(metadata.school || '')} · ${esc(metadata.subject || '')} · ${esc(labels.classLabel)} ${esc(metadata.className || '')} · ${esc(metadata.examNumber || '')}
             </td>
           </tr>
         </table>
-        <table style="width:100%; border-collapse:collapse; margin-bottom:6px; background:#f8fafc; font-size:10pt;">
+        <table style="width:100%; border-collapse:collapse; margin-bottom:5px; background:#f8fafc; font-size:9.5pt;">
           <tr>
-            <td style="padding:4px 8px; border:1px solid #cbd5e1;"><strong>${esc(labels.cardStudentMeta)}:</strong> ${esc(c.student.fullName)}</td>
-            <td style="padding:4px 8px; border:1px solid #cbd5e1;"><strong>${esc(labels.cardMassarCode)}</strong> ${esc(c.student.code || '—')}</td>
-            <td style="padding:4px 8px; border:1px solid #cbd5e1;"><strong>${esc(labels.colScoreShort)}:</strong> ${
+            <td style="padding:3px 6px; border:1px solid #cbd5e1;"><strong>${esc(labels.cardStudentMeta)}:</strong> ${esc(c.student.fullName)}</td>
+            <td style="padding:3px 6px; border:1px solid #cbd5e1;"><strong>${esc(labels.cardMassarCode)}</strong> ${esc(c.student.code || '—')}</td>
+            <td style="padding:3px 6px; border:1px solid #cbd5e1;"><strong>${esc(labels.colScoreShort)}:</strong> ${
               c.isAbsent || c.score === null ? esc(labels.absentLabel) : `${c.score.toFixed(2)} / 20`
             } (${esc(c.appreciationLocalized)})</td>
-            <td style="padding:4px 8px; border:1px solid #cbd5e1;"><strong>${esc(labels.colRank)}:</strong> ${c.rank}/${stats.total}</td>
+            <td style="padding:3px 6px; border:1px solid #cbd5e1;"><strong>${esc(labels.colRank)}:</strong> ${c.rank}/${stats.total}</td>
           </tr>
         </table>
-        <p style="margin:4px 0; font-size:9.5pt;"><strong>${esc(labels.cardDiagTitle)}</strong> ${esc(c.diagnosticText)}</p>
-        <p style="margin:4px 0; font-size:9.5pt;"><strong>${esc(labels.cardTargetCompetency)}</strong> ${esc(c.competencyFocus)}</p>
-        ${c.weakItemsText ? `<p style="margin:4px 0; font-size:9pt; color:#b91c1c;"><strong>${esc(labels.cardWeakItemsLabel)}</strong> ${esc(c.weakItemsText)}</p>` : ''}
-        <p style="margin:4px 0; font-size:9.5pt;"><strong>${esc(labels.cardActionPlanTitle)}</strong> ${esc(c.exerciseTask)}</p>
-        <p style="margin:4px 0; font-size:9pt; color:#334155;">${c.checklistItems
+        <p style="margin:3px 0; font-size:9pt;"><strong style="color:${accent};">${esc(labels.cardDiagTitle)}</strong> ${esc(c.diagnosticText)}</p>
+        <p style="margin:3px 0; font-size:9pt;"><strong style="color:${secondaryAccent};">${esc(labels.cardTargetCompetency)}</strong> ${esc(c.competencyFocus)}</p>
+        ${c.weakItemsText ? `<p style="margin:3px 0; font-size:8.5pt; color:#b91c1c;"><strong>${esc(labels.cardWeakItemsLabel)}</strong> ${esc(c.weakItemsText)}</p>` : ''}
+        <p style="margin:3px 0; font-size:9pt;"><strong style="color:${secondaryAccent};">${esc(labels.cardActionPlanTitle)}</strong> ${esc(c.exerciseTask)}</p>
+        <p style="margin:3px 0; font-size:8.5pt; color:#334155;">${c.checklistItems
           .map((item) => `☐ ${esc(item)}`)
           .join(' &nbsp;|&nbsp; ')}</p>
         ${
           config.showPostSupportEval
-            ? `<p style="margin:6px 0 4px 0; font-size:9pt; background:#f1f5f9; padding:4px 6px;"><strong>${esc(labels.cardPostSupportTitle)}</strong> ${
+            ? `<p style="margin:5px 0 3px 0; font-size:8.5pt; background:#f1f5f9; padding:3px 6px;"><strong>${esc(labels.cardPostSupportTitle)}</strong> ${
                 c.postSupportScore !== null
                   ? `<strong style="color:#065f46;" dir="ltr">(${c.postSupportScore.toFixed(2)}/20${
                       c.postSupportDelta !== null
@@ -1219,33 +1227,47 @@ export function buildRemediationCardsWordSectionHtml(
               }&nbsp; ${c.postSupportStatus === 'mastered' ? '☑' : '☐'} ${esc(labels.cardPostMastered)} &nbsp;&nbsp; ${c.postSupportStatus === 'in_progress' ? '☑' : '☐'} ${esc(labels.cardPostInProgress)} &nbsp;&nbsp; ${c.postSupportStatus === 'needs_followup' ? '☑' : '☐'} ${esc(labels.cardPostNeedsFollowup)}</p>`
             : ''
         }
-        <table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:9pt; text-align:center;">
+        <table style="width:100%; border-collapse:collapse; margin-top:5px; font-size:8.5pt; text-align:center;">
           <tr>
-            <td style="border:1px solid #cbd5e1; padding:6px;">
+            <td style="border:1px solid #cbd5e1; padding:5px;">
               <strong>${esc(labels.cardSigTeacher)}</strong>
-              <table style="width:100%; border-collapse:collapse; margin-top:4px;">
+              <table style="width:100%; border-collapse:collapse; margin-top:3px;">
                 <tr>
-                  <td style="text-align:${textAlign}; vertical-align:middle; font-weight:bold; font-size:9pt;">${esc(metadata.teacherName || '—')}</td>
+                  <td style="text-align:${textAlign}; vertical-align:middle; font-weight:bold; font-size:8.5pt;">${esc(metadata.teacherName || '—')}</td>
                   <td style="text-align:${oppAlign}; vertical-align:middle;">${teacherCardSigHtml}</td>
                 </tr>
               </table>
             </td>
-            <td style="border:1px solid #cbd5e1; padding:6px;"><strong>${esc(labels.cardSigStudent)}:</strong><br/>................</td>
+            <td style="border:1px solid #cbd5e1; padding:5px;"><strong>${esc(labels.cardSigStudent)}:</strong><br/>................</td>
             ${
               config.showParentSignature
-                ? `<td style="border:1px solid #cbd5e1; padding:6px;"><strong>${esc(labels.cardSigParent)}:</strong><br/>................</td>`
+                ? `<td style="border:1px solid #cbd5e1; padding:5px;"><strong>${esc(labels.cardSigParent)}:</strong><br/>................</td>`
                 : ''
             }
           </tr>
         </table>
-      </div>`
-    )
-    .join('\n');
+      </div>`;
 
-  return `
-    <h2 style="text-align:center; color:${accent}; font-family:${wordFont};">${esc(labels.cardsHeaderTitle)} — ${esc(metadata.examNumber)} (${esc(metadata.className || '—')})</h2>
-    ${cardsHtml}
-  `;
+  const totalWordPages = Math.max(1, Math.ceil(cardsData.length / cardsPerPage));
+  const pagesHtml: string[] = [];
+  for (let start = 0; start < cardsData.length; start += cardsPerPage) {
+    const pageSlice = cardsData.slice(start, start + cardsPerPage);
+    const pageIndex = Math.floor(start / cardsPerPage);
+    const pageBreakStyle = pageIndex > 0 ? 'page-break-before:always;' : '';
+    const pageBodyHtml = pageSlice
+      .map((cardItem, offset) => renderSingleWordCard(cardItem, start + offset))
+      .join('\n');
+    pagesHtml.push(`
+      <div style="${pageBreakStyle}">
+        <h2 style="text-align:center; color:${accent}; font-family:${wordFont}; font-size:12pt; margin:4px 0 8px 0;">
+          ${esc(labels.cardsHeaderTitle)} — ${esc(metadata.examNumber)} (${esc(metadata.className || '—')}) · ${esc(labels.cardBoardCounter(pageIndex + 1, totalWordPages))}
+        </h2>
+        ${pageBodyHtml}
+      </div>
+    `);
+  }
+
+  return pagesHtml.join('\n');
 }
 
 export function exportRemediationCardsToWordDoc(

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import {
   AVAILABLE_REPORT_SECTION_CATALOG,
+  buildHarmonizedChartPalette,
   DEFAULT_BRACKETS,
   EXAM_NUMBER_OPTIONS,
   MEMO_142_BRACKETS,
@@ -1518,13 +1519,28 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                                 teacherSignatureText: prev.headerConfig.teacherSignatureText,
                                 teacherSignatureImage: prev.headerConfig.teacherSignatureImage,
                               };
+                              const fullHarmonizedPalette = buildHarmonizedChartPalette(
+                                preset.styleConfig.accentColor,
+                                preset.styleConfig.secondaryAccent || preset.styleConfig.accentColor
+                              );
                               const nextStyleConfig =
                                 presetApplyMode === 'structure-only'
                                   ? prev.styleConfig
                                   : {
                                       ...preset.styleConfig,
+                                      chartPalette:
+                                        preset.styleConfig.chartPalette || fullHarmonizedPalette,
                                       fontScale: prev.styleConfig.fontScale ?? 'standard',
                                     };
+                              const nextBrackets =
+                                presetApplyMode === 'structure-only'
+                                  ? prev.brackets
+                                  : preset.brackets.map((b, idx) => ({
+                                      ...b,
+                                      colorHex:
+                                        b.colorHex ||
+                                        fullHarmonizedPalette[idx % fullHarmonizedPalette.length],
+                                    }));
                               const nextRemediationCardsConfig =
                                 preset.id === 'preset-individual-focus'
                                   ? {
@@ -1543,6 +1559,7 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                                   sections: clonedSections,
                                   signatures: clonedSignatures,
                                   hasTwoPages: clonedSections.some((s) => s.enabled && s.page === 2),
+                                  brackets: nextBrackets,
                                   styleConfig: nextStyleConfig,
                                   headerConfig: {
                                     ...preset.headerConfig,
@@ -1563,6 +1580,7 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                                 sections: clonedSections,
                                 signatures: clonedSignatures,
                                 hasTwoPages: clonedSections.some((s) => s.enabled && s.page === 2),
+                                brackets: nextBrackets,
                                 styleConfig: nextStyleConfig,
                                 headerConfig: {
                                   ...preset.headerConfig,

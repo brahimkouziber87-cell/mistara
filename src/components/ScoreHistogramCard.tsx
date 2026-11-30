@@ -11,7 +11,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ComputedStats, MassarMetadata, StudentRecord } from '../types/report';
+import {
+  ComputedStats,
+  MassarMetadata,
+  ScoreBracket,
+  StudentRecord,
+  TemplateStyleConfig,
+} from '../types/report';
+import { resolveScoreBinColor } from '../data/presets';
 
 interface ScoreHistogramCardProps {
   students: StudentRecord[];
@@ -19,6 +26,8 @@ interface ScoreHistogramCardProps {
   metadata: MassarMetadata;
   passThreshold: number;
   excellenceThreshold: number;
+  styleConfig?: TemplateStyleConfig;
+  brackets?: ScoreBracket[];
 }
 
 type BinStep = 2 | 1;
@@ -98,6 +107,8 @@ export const ScoreHistogramCard: React.FC<ScoreHistogramCardProps> = ({
   metadata,
   passThreshold,
   excellenceThreshold,
+  styleConfig,
+  brackets,
 }) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [binStep, setBinStep] = useState<BinStep>(2);
@@ -141,6 +152,10 @@ export const ScoreHistogramCard: React.FC<ScoreHistogramCardProps> = ({
         zoneLabel = 'تعثر حاد';
       }
 
+      if (styleConfig) {
+        color = resolveScoreBinColor((min + max) / 2, styleConfig, brackets);
+      }
+
       result.push({
         id: `bin-${min}-${max}`,
         label,
@@ -157,7 +172,7 @@ export const ScoreHistogramCard: React.FC<ScoreHistogramCardProps> = ({
     }
 
     return result;
-  }, [binStep, presentStudents, passThreshold, excellenceThreshold]);
+  }, [binStep, presentStudents, passThreshold, excellenceThreshold, styleConfig, brackets]);
 
   const modalBin = useMemo(() => {
     return bins.reduce<HistogramBin | null>((best, curr) => {

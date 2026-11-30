@@ -35,6 +35,7 @@ import {
   StudentRecord,
 } from '../types/report';
 import { computeExamStats } from '../utils/massarParser';
+import { resolveScoreBinColor } from '../data/presets';
 
 export interface GaussDistributionDataset {
   id: string;
@@ -452,6 +453,13 @@ export const GaussDistributionPanel: React.FC<GaussDistributionPanelProps> = ({
       const shiftedGaussPercentage = shiftedPdfDensity * 100;
 
       const zoneInfo = getZoneColorAndTitle(scoreCenter);
+      const barColor = currentDataset?.template?.styleConfig
+        ? resolveScoreBinColor(
+            scoreCenter,
+            currentDataset.template.styleConfig,
+            currentDataset.template.brackets
+          )
+        : zoneInfo.color;
 
       bins.push({
         binIndex: i,
@@ -469,13 +477,13 @@ export const GaussDistributionPanel: React.FC<GaussDistributionPanelProps> = ({
         ),
         shiftedGaussCount: Number(shiftedGaussCount.toFixed(2)),
         shiftedGaussPercentage: Number(shiftedGaussPercentage.toFixed(2)),
-        bracketColor: zoneInfo.color,
+        bracketColor: barColor,
         bracketTitle: zoneInfo.title,
       });
     }
 
     return bins;
-  }, [presentScores, gaussMetrics, supportDelta]);
+  }, [presentScores, gaussMetrics, supportDelta, currentDataset]);
 
   // Compute the 5 Memo 142-08 regulatory mastery brackets comparing Observed vs Gaussian Expected
   const memo142Zones = useMemo<Memo142ZoneSummary[]>(() => {
@@ -932,8 +940,16 @@ export const GaussDistributionPanel: React.FC<GaussDistributionPanelProps> = ({
             >
               <defs>
                 <linearGradient id="gaussCurveFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0f766e" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#0f766e" stopOpacity={0.03} />
+                  <stop
+                    offset="5%"
+                    stopColor={currentDataset.template.styleConfig?.accentColor || '#0f766e'}
+                    stopOpacity={0.28}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor={currentDataset.template.styleConfig?.accentColor || '#0f766e'}
+                    stopOpacity={0.03}
+                  />
                 </linearGradient>
                 <linearGradient id="shiftedGaussFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#16a34a" stopOpacity={0.22} />
@@ -1030,11 +1046,20 @@ export const GaussDistributionPanel: React.FC<GaussDistributionPanelProps> = ({
                 type="monotone"
                 dataKey={gaussDataKey}
                 name="منحنى غوص الفعلي للقسم"
-                stroke="#0f766e"
+                stroke={currentDataset.template.styleConfig?.accentColor || '#0f766e'}
                 strokeWidth={3}
                 fill="url(#gaussCurveFill)"
-                dot={{ r: 2.5, fill: '#0f766e', strokeWidth: 0 }}
-                activeDot={{ r: 5, fill: '#0f766e', stroke: '#ffffff', strokeWidth: 2 }}
+                dot={{
+                  r: 2.5,
+                  fill: currentDataset.template.styleConfig?.accentColor || '#0f766e',
+                  strokeWidth: 0,
+                }}
+                activeDot={{
+                  r: 5,
+                  fill: currentDataset.template.styleConfig?.accentColor || '#0f766e',
+                  stroke: '#ffffff',
+                  strokeWidth: 2,
+                }}
                 isAnimationActive={false}
               />
 

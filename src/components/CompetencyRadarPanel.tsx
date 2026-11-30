@@ -732,9 +732,9 @@ export const CompetencyRadarPanel: React.FC<CompetencyRadarPanelProps> = ({
                 <Radar
                   name="متوسط إنجاز القسم (%)"
                   dataKey="averageCompletionPct"
-                  stroke="#4f46e5"
+                  stroke={currentDataset.template.styleConfig?.secondaryAccent || '#4f46e5'}
                   strokeWidth={2}
-                  fill="#4f46e5"
+                  fill={currentDataset.template.styleConfig?.secondaryAccent || '#4f46e5'}
                   fillOpacity={0.14}
                   isAnimationActive={false}
                 />
@@ -743,11 +743,14 @@ export const CompetencyRadarPanel: React.FC<CompetencyRadarPanelProps> = ({
                 <Radar
                   name={`نسبة المتحكمين بالقسم (≥ ${masteryThresholdPct}%)`}
                   dataKey="masteryRatePct"
-                  stroke="#0f766e"
+                  stroke={currentDataset.template.styleConfig?.accentColor || '#0f766e'}
                   strokeWidth={2.6}
-                  fill="#0f766e"
+                  fill={currentDataset.template.styleConfig?.accentColor || '#0f766e'}
                   fillOpacity={0.28}
-                  dot={{ r: 3.5, fill: '#0f766e' }}
+                  dot={{
+                    r: 3.5,
+                    fill: currentDataset.template.styleConfig?.accentColor || '#0f766e',
+                  }}
                   isAnimationActive={false}
                 />
 

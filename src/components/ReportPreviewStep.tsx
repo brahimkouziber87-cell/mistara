@@ -430,9 +430,10 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
                       sections: clonedSections,
                       signatures: clonedSignatures,
                       hasTwoPages: clonedSections.some((s) => s.enabled && s.page === 2),
-                      brackets: selectedPreset.brackets,
-                      passThreshold: selectedPreset.passThreshold,
-                      excellenceThreshold: selectedPreset.excellenceThreshold,
+                      brackets: prev.brackets.length > 0 ? prev.brackets : selectedPreset.brackets,
+                      passThreshold: prev.passThreshold ?? selectedPreset.passThreshold,
+                      excellenceThreshold:
+                        prev.excellenceThreshold ?? selectedPreset.excellenceThreshold,
                       headerConfig: {
                         ...prev.headerConfig,
                         reportTitle:
@@ -449,10 +450,7 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
                               prev.headerConfig.appendixTitle
                             : prev.headerConfig.appendixTitle,
                       },
-                      styleConfig: {
-                        ...selectedPreset.styleConfig,
-                        fontScale: prev.styleConfig.fontScale ?? 'standard',
-                      },
+                      styleConfig: prev.styleConfig,
                     };
                   });
                 }}
@@ -1077,12 +1075,15 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
         metadata={metadata}
         passThreshold={template.passThreshold}
         excellenceThreshold={template.excellenceThreshold}
+        styleConfig={template.styleConfig}
+        brackets={template.brackets}
       />
 
       <AchievementChartsPanel
         stats={stats}
         metadata={metadata}
         passThreshold={template.passThreshold}
+        styleConfig={template.styleConfig}
       />
 
       {(documentMode === 'cards' ||

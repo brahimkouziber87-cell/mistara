@@ -941,7 +941,11 @@ export const ArchiveExamComparisonPanel: React.FC<ArchiveExamComparisonPanelProp
                 <Bar
                   dataKey="currentValue"
                   name={`الحالي: ${currentOption.examNumber}`}
-                  fill="#0f766e"
+                  fill={
+                    currentOption.dataset.template.styleConfig?.secondaryAccent ||
+                    currentOption.dataset.template.styleConfig?.accentColor ||
+                    '#0f766e'
+                  }
                   radius={[4, 4, 0, 0]}
                   barSize={24}
                   isAnimationActive={false}
@@ -994,7 +998,7 @@ export const ArchiveExamComparisonPanel: React.FC<ArchiveExamComparisonPanelProp
                 <Bar
                   dataKey="currentPct"
                   name={`الحالي: ${currentOption.examNumber} (%)`}
-                  fill="#1e3a8a"
+                  fill={currentOption.dataset.template.styleConfig?.accentColor || '#1e3a8a'}
                   radius={[4, 4, 0, 0]}
                   barSize={24}
                   isAnimationActive={false}
