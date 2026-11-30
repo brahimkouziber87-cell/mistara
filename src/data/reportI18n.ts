@@ -168,6 +168,16 @@ export interface LocalizedReportLabels {
   postImpactColDelta: string;
   postImpactColStatus: string;
   postImpactPending: string;
+  // Section default titles for automatic template localization
+  secMetadataGridTitle: string;
+  secGaussTitle: string;
+  secDualRosterTitle: string;
+  secFullStudentsTitle: string;
+  secRemediationRosterTitle: string;
+  secSignaturesTitle: string;
+  secCustomTextTitle: string;
+  secCustomTableTitle: string;
+  defaultRemediationExerciseTask: string;
 }
 
 const AR_LABELS: LocalizedReportLabels = {
@@ -326,6 +336,16 @@ const AR_LABELS: LocalizedReportLabels = {
   postImpactColDelta: 'الفارق (Δ)',
   postImpactColStatus: 'الوضعية البعدية',
   postImpactPending: 'قيد المتابعة',
+  secMetadataGridTitle: 'بطاقة بيانات الفرض المحروس',
+  secGaussTitle: 'التوزيع الطبيعي لنقط القسم — منحنى غوص (Courbe de Gauss)',
+  secDualRosterTitle: 'كشف نقط القسم حسب الترتيب التسلسلي والترتيب الاستحقاقي',
+  secFullStudentsTitle: 'ملحق: اللائحة الاسمية الكاملة لنتائج المتعلمين والتقديرات',
+  secRemediationRosterTitle: 'لائحة المتعلمين المعنيين بالدعم الاستدراكي',
+  secSignaturesTitle: 'التوقيعات والتأشيرات الرسمية',
+  secCustomTextTitle: 'توصيات تربوية وملاحظات تكميلية حول تتبع المتعلمين',
+  secCustomTableTitle: 'جدول تتبع الأنشطة التربوية ومجموعات الدعم',
+  defaultRemediationExerciseTask:
+    'إنجاز التمارين التطبيقية العلاجية المرتبطة بالتعثرات المشخصة ومراجعتها مع الأستاذ(ة).',
 };
 
 const FR_LABELS: LocalizedReportLabels = {
@@ -489,6 +509,16 @@ const FR_LABELS: LocalizedReportLabels = {
   postImpactColDelta: 'Écart (Δ)',
   postImpactColStatus: 'Statut post-soutien',
   postImpactPending: 'En attente',
+  secMetadataGridTitle: 'Fiche signalétique du devoir surveillé',
+  secGaussTitle: 'Distribution normale des notes — Courbe de Gauss',
+  secDualRosterTitle: 'Relevé séquentiel et classement par ordre de mérite',
+  secFullStudentsTitle: 'Annexe : Liste nominative complète des notes et appréciations',
+  secRemediationRosterTitle: 'Liste des élèves ciblés par la remédiation',
+  secSignaturesTitle: 'Signatures et visas officiels',
+  secCustomTextTitle: 'Recommandations pédagogiques complémentaires',
+  secCustomTableTitle: 'Tableau de suivi des activités et groupes de soutien',
+  defaultRemediationExerciseTask:
+    'Réaliser les exercices de consolidation ciblés sur les prérequis fragiles et les présenter lors de la séance de soutien.',
 };
 
 const EN_LABELS: LocalizedReportLabels = {
@@ -650,6 +680,16 @@ const EN_LABELS: LocalizedReportLabels = {
   postImpactColDelta: 'Delta (Δ)',
   postImpactColStatus: 'Post Status',
   postImpactPending: 'Pending',
+  secMetadataGridTitle: 'Supervised Exam Metadata Card',
+  secGaussTitle: 'Normal Score Distribution — Gauss Curve',
+  secDualRosterTitle: 'Sequential Grade Roster & Merit Ranking',
+  secFullStudentsTitle: 'Appendix: Complete Student Roster & Appreciations',
+  secRemediationRosterTitle: 'Targeted Remediation Student Roster',
+  secSignaturesTitle: 'Official Signatures & Visas',
+  secCustomTextTitle: 'Additional Pedagogical Recommendations',
+  secCustomTableTitle: 'Support Activities & Need Groups Tracking Table',
+  defaultRemediationExerciseTask:
+    'Complete the targeted practice exercises addressing diagnosed gaps and review with the teacher.',
 };
 
 export function getReportLabels(lang?: ReportLanguage): LocalizedReportLabels {
@@ -693,40 +733,104 @@ export function getLocalizedAppreciation(
 }
 
 export function translateBracketAppreciation(
-  arAppreciation: string,
+  appreciation: string,
   lang: ReportLanguage = 'ar'
 ): string {
-  if (lang === 'ar') return arAppreciation;
-  const normalized = arAppreciation.trim();
-  const mapFr: Array<[RegExp, string]> = [
-    [/تعثر حاد|غير متحكم/i, 'Difficultés majeures (Remédiation intensive)'],
-    [/تحكم أدنى|تحكم محدود/i, 'Maîtrise minimale'],
-    [/دون المتوسط|دون المعدل/i, 'En dessous de la moyenne (Soutien préventif)'],
-    [/متوسط\s*-\s*حسن/i, 'Moyen à Bien (Consolidation)'],
-    [/تحكم جزئي/i, 'Maîtrise partielle'],
-    [/تحكم أقصى/i, 'Maîtrise maximale'],
-    [/تحكم مقبول/i, 'Maîtrise acceptable'],
-    [/مقبول/i, 'Passable'],
-    [/مستحسن/i, 'Assez Bien'],
-    [/حسن جداً|جيد|\bحسن\b|^حسن$/i, 'Bien'],
-    [/ممتاز|متفوق/i, 'Excellent / Très Bien'],
+  const normalized = appreciation.trim();
+  if (!normalized) return appreciation;
+
+  // Bidirectional equivalence rows: [matcher, ar, fr, en]
+  const rows: Array<[RegExp, string, string, string]> = [
+    [
+      /تعثر حاد\s*\(\s*دعم مكثف\s*\)|Difficultés majeures\s*\(Soutien intensif\)|Critical Gap\s*\(Intensive\)/i,
+      'تعثر حاد (دعم مكثف)',
+      'Difficultés majeures (Soutien intensif)',
+      'Critical Gap (Intensive)',
+    ],
+    [
+      /تعثر حاد|غير متحكم|Difficultés majeures|Très faible|Critical Gap/i,
+      'تعثر حاد',
+      'Difficultés majeures (Remédiation intensive)',
+      'Critical Gap (Intensive Support)',
+    ],
+    [
+      /دون المعدل\s*\(\s*دعم وقائي\s*\)|En dessous du seuil\s*\(Soutien préventif\)|Below Pass\s*\(Preventive\)/i,
+      'دون المعدل (دعم وقائي)',
+      'En dessous du seuil (Soutien préventif)',
+      'Below Pass (Preventive)',
+    ],
+    [
+      /دون المتوسط|دون المعدل|En dessous de la moyenne|Insuffisant|Below Average|Needs Support/i,
+      'دون المتوسط',
+      'En dessous de la moyenne (Soutien préventif)',
+      'Below Average (Preventive Support)',
+    ],
+    [
+      /تحكم أدنى|تحكم محدود|Maîtrise minimale|Minimal Mastery/i,
+      'تحكم أدنى',
+      'Maîtrise minimale',
+      'Minimal Mastery',
+    ],
+    [
+      /متوسط\s*-\s*حسن|Moyen à Bien|Fair to Good/i,
+      'متوسط - حسن',
+      'Moyen à Bien (Consolidation)',
+      'Fair to Good (Consolidation)',
+    ],
+    [
+      /تحكم جزئي|Maîtrise partielle|Partial Mastery/i,
+      'تحكم جزئي',
+      'Maîtrise partielle',
+      'Partial Mastery',
+    ],
+    [
+      /تحكم أقصى|Maîtrise maximale|Full Mastery/i,
+      'تحكم أقصى',
+      'Maîtrise maximale',
+      'Full Mastery',
+    ],
+    [
+      /تحكم مقبول|Maîtrise acceptable|Acceptable Mastery/i,
+      'تحكم مقبول',
+      'Maîtrise acceptable',
+      'Acceptable Mastery',
+    ],
+    [
+      /ممتاز\s*\/\s*متفوق|Excellent\s*\/\s*Très Bien|High Achiever/i,
+      'ممتاز / متفوق',
+      'Excellent / Très Bien',
+      'Excellent / High Achiever',
+    ],
+    [
+      /^ممتاز$|متفوق|Excellent|Très Bien|Very Good/i,
+      'ممتاز',
+      'Excellent / Très Bien',
+      'Excellent',
+    ],
+    [
+      /حسن جداً|جيد|^حسن$|Bien|Good/i,
+      'جيد',
+      'Bien',
+      'Good',
+    ],
+    [
+      /مستحسن|Assez Bien|Fairly Good/i,
+      'مستحسن',
+      'Assez Bien',
+      'Fairly Good',
+    ],
+    [
+      /مقبول|Passable|Satisfactory/i,
+      'مقبول',
+      'Passable',
+      'Passable',
+    ],
   ];
-  const mapEn: Array<[RegExp, string]> = [
-    [/تعثر حاد|غير متحكم/i, 'Critical Gap (Intensive Support)'],
-    [/تحكم أدنى|تحكم محدود/i, 'Minimal Mastery'],
-    [/دون المتوسط|دون المعدل/i, 'Below Average (Preventive Support)'],
-    [/متوسط\s*-\s*حسن/i, 'Fair to Good (Consolidation)'],
-    [/تحكم جزئي/i, 'Partial Mastery'],
-    [/تحكم أقصى/i, 'Full Mastery'],
-    [/تحكم مقبول/i, 'Acceptable Mastery'],
-    [/مقبول/i, 'Passable'],
-    [/مستحسن/i, 'Fairly Good'],
-    [/حسن جداً|جيد|\bحسن\b|^حسن$/i, 'Good'],
-    [/ممتاز|متفوق/i, 'Excellent'],
-  ];
-  const table = lang === 'fr' ? mapFr : mapEn;
-  for (const [regex, replacement] of table) {
-    if (regex.test(normalized)) return replacement;
+
+  for (const [regex, arText, frText, enText] of rows) {
+    if (regex.test(normalized)) {
+      return lang === 'fr' ? frText : lang === 'en' ? enText : arText;
+    }
   }
-  return arAppreciation;
+  return appreciation;
 }

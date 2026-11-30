@@ -675,11 +675,12 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
         attachmentPages.length +
         remediationSheetsCount;
 
+  const hasArabicText = (val?: string) => Boolean(val && /[\u0600-\u06FF]/.test(val));
+
   const reportTitleDisplay =
     lang === 'ar'
       ? template.headerConfig.reportTitle || labels.defaultReportTitle
-      : template.headerConfig.reportTitle &&
-          template.headerConfig.reportTitle !== 'بطاقة تقرير وتتبع الفرض المحروس'
+      : template.headerConfig.reportTitle && !hasArabicText(template.headerConfig.reportTitle)
         ? template.headerConfig.reportTitle
         : labels.defaultReportTitle;
 
@@ -868,7 +869,10 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
 
   const getLocalizedSectionTitle = (sec: ReportSection) => {
     if (lang === 'ar') return sec.title;
+    if (sec.title && !hasArabicText(sec.title)) return sec.title;
     switch (sec.type) {
+      case 'metadata_grid':
+        return labels.secMetadataGridTitle;
       case 'exam_content_box':
         return labels.examContentSectionTitle;
       case 'kpi_summary':
@@ -878,12 +882,26 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
         return labels.bracketsSectionTitle;
       case 'chart_distribution':
         return labels.chartSectionTitle;
+      case 'gauss_curve_chart':
+        return labels.secGaussTitle;
       case 'top_and_struggling':
         return labels.topStrugglingTitle;
       case 'pedagogical_diagnosis':
         return labels.diagnosisSectionTitle;
       case 'remediation_plan':
         return labels.remediationPlanTitle;
+      case 'dual_roster_merit':
+        return labels.secDualRosterTitle;
+      case 'remediation_roster':
+        return labels.secRemediationRosterTitle;
+      case 'full_students_table':
+        return labels.secFullStudentsTitle;
+      case 'signatures':
+        return labels.secSignaturesTitle;
+      case 'custom_text':
+        return labels.secCustomTextTitle;
+      case 'custom_table':
+        return labels.secCustomTableTitle;
       default:
         return sec.title;
     }
@@ -1675,11 +1693,23 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
   };
 
   const countryLineDisplay =
-    lang === 'ar' ? template.headerConfig.countryLine || labels.countryLine : labels.countryLine;
+    lang === 'ar'
+      ? template.headerConfig.countryLine || labels.countryLine
+      : template.headerConfig.countryLine && !hasArabicText(template.headerConfig.countryLine)
+        ? template.headerConfig.countryLine
+        : labels.countryLine;
   const ministryLineDisplay =
-    lang === 'ar' ? template.headerConfig.ministryLine || labels.ministryLine : labels.ministryLine;
+    lang === 'ar'
+      ? template.headerConfig.ministryLine || labels.ministryLine
+      : template.headerConfig.ministryLine && !hasArabicText(template.headerConfig.ministryLine)
+        ? template.headerConfig.ministryLine
+        : labels.ministryLine;
   const reportSubtitleDisplay =
-    lang === 'ar' ? template.headerConfig.reportSubtitle : labels.defaultReportSubtitle;
+    lang === 'ar'
+      ? template.headerConfig.reportSubtitle
+      : template.headerConfig.reportSubtitle && !hasArabicText(template.headerConfig.reportSubtitle)
+        ? template.headerConfig.reportSubtitle
+        : labels.defaultReportSubtitle;
 
   const renderPage1Header = () => {
     if (template.headerConfig.layout === 'centered') {
@@ -1922,7 +1952,10 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
             {labels.appendixPrefix} {metadata.examNumber} ({metadata.semester}):{' '}
             {lang === 'ar'
               ? template.headerConfig.appendixTitle || labels.defaultAppendixTitle
-              : labels.defaultAppendixTitle}
+              : template.headerConfig.appendixTitle &&
+                  !hasArabicText(template.headerConfig.appendixTitle)
+                ? template.headerConfig.appendixTitle
+                : labels.defaultAppendixTitle}
           </h2>
 
           <div

@@ -809,6 +809,7 @@ export default function App() {
             documentMode={previewDocMode}
             onChangeDocumentMode={setPreviewDocMode}
             onUpdateExamAttachment={setExamAttachment}
+            onUpdateMetadata={(patch) => setMetadata((prev) => ({ ...prev, ...patch }))}
             onUpdateTemplate={(updater) => setActiveTemplate((prev) => updater(prev))}
             onBackToMassar={() => navigateToStep('massar')}
             onBackToCustomize={() => navigateToStep('customize')}

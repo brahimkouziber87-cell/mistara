@@ -7,6 +7,7 @@ import {
   FileText,
   FolderCheck,
   IdCard,
+  Languages,
   Loader2,
   Maximize2,
   Palette,
@@ -34,6 +35,7 @@ import {
   ReportFontFamily,
   ReportFontScale,
   ReportFrameStyle,
+  ReportLanguage,
   ReportTemplateSchema,
   StudentItemScores,
   StudentRecord,
@@ -46,7 +48,12 @@ import {
 } from '../utils/pedagogicalAnalytics';
 import { renderExamPdfAttachment } from '../utils/pdfAttachment';
 import { exportReportContainerToPdf } from '../utils/pdfExporter';
+import {
+  applyReportLanguageToTemplate,
+  localizeMetadataForReportLanguage,
+} from '../utils/templateLocalization';
 import { AchievementChartsPanel } from './AchievementChartsPanel';
+import { BracketDistributionChartsPanel } from './BracketDistributionChartsPanel';
 import {
   buildRemediationCardsWordSectionHtml,
   exportRemediationCardsToWordDoc,
@@ -71,6 +78,7 @@ interface ReportPreviewStepProps {
   documentMode?: PreviewDocumentMode;
   onChangeDocumentMode?: (mode: PreviewDocumentMode) => void;
   onUpdateExamAttachment?: (attachment: ExamPdfAttachment | null) => void;
+  onUpdateMetadata?: (patch: Partial<MassarMetadata>) => void;
   onUpdateTemplate?: (updater: (prev: ReportTemplateSchema) => ReportTemplateSchema) => void;
   onBackToMassar: () => void;
   onBackToCustomize: () => void;
@@ -100,6 +108,7 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
   documentMode: controlledDocumentMode,
   onChangeDocumentMode,
   onUpdateExamAttachment,
+  onUpdateMetadata,
   onUpdateTemplate,
   onBackToMassar,
   onBackToCustomize,
@@ -417,11 +426,12 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
                   );
                   if (!selectedPreset) return;
                   onUpdateTemplate((prev) => {
+                    const prevLang = prev.headerConfig.reportLanguage || 'ar';
                     const clonedSections = selectedPreset.sections.map((s) => ({ ...s }));
                     const clonedSignatures = selectedPreset.signatures.map((sig) => ({
                       ...sig,
                     }));
-                    return {
+                    const nextTemplate: ReportTemplateSchema = {
                       ...prev,
                       id: selectedPreset.id,
                       name: selectedPreset.name,
@@ -437,21 +447,29 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
                       headerConfig: {
                         ...prev.headerConfig,
                         reportTitle:
-                          (prev.headerConfig.reportLanguage || 'ar') === 'ar'
+                          prevLang === 'ar'
                             ? selectedPreset.headerConfig.reportTitle
                             : prev.headerConfig.reportTitle,
                         reportSubtitle:
-                          (prev.headerConfig.reportLanguage || 'ar') === 'ar'
+                          prevLang === 'ar'
                             ? selectedPreset.headerConfig.reportSubtitle
                             : prev.headerConfig.reportSubtitle,
                         appendixTitle:
-                          (prev.headerConfig.reportLanguage || 'ar') === 'ar'
+                          prevLang === 'ar'
                             ? selectedPreset.headerConfig.appendixTitle ||
                               prev.headerConfig.appendixTitle
                             : prev.headerConfig.appendixTitle,
                       },
                       styleConfig: prev.styleConfig,
                     };
+                    if (prevLang === 'ar') return nextTemplate;
+                    return applyReportLanguageToTemplate(nextTemplate, prevLang, {
+                      metadata,
+                      stats,
+                      students,
+                      itemDefinitions,
+                      studentItemScores,
+                    });
                   });
                 }}
                 className="max-w-[235px] rounded-md border border-teal-700/40 bg-white px-2 py-1 text-xs font-bold text-slate-900 focus:border-teal-700 focus:outline-none"
@@ -578,6 +596,58 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
                     </button>
                   );
                 })}
+              </div>
+
+              <span className="text-slate-300" aria-hidden="true">|</span>
+
+              <div className="flex items-center gap-1">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 whitespace-nowrap">
+                  <Languages className="h-3.5 w-3.5 text-teal-700" />
+                  اللغة:
+                </span>
+                <div className="flex items-center gap-0.5 rounded-md border border-slate-200 bg-white p-0.5">
+                  {(
+                    [
+                      { id: 'ar', label: 'العربية' },
+                      { id: 'fr', label: 'Français' },
+                    ] as { id: ReportLanguage; label: string }[]
+                  ).map((langOpt) => {
+                    const active =
+                      (template.headerConfig.reportLanguage || 'ar') === langOpt.id;
+                    return (
+                      <button
+                        key={langOpt.id}
+                        type="button"
+                        onClick={() => {
+                          const metaPatch = localizeMetadataForReportLanguage(
+                            metadata,
+                            langOpt.id
+                          );
+                          if (Object.keys(metaPatch).length > 0) {
+                            onUpdateMetadata?.(metaPatch);
+                          }
+                          const nextMeta = { ...metadata, ...metaPatch };
+                          onUpdateTemplate((prev) =>
+                            applyReportLanguageToTemplate(prev, langOpt.id, {
+                              metadata: nextMeta,
+                              stats,
+                              students,
+                              itemDefinitions,
+                              studentItemScores,
+                            })
+                          );
+                        }}
+                        className={`rounded px-2 py-0.5 text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          active
+                            ? 'bg-teal-700 text-white'
+                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                        }`}
+                      >
+                        {langOpt.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -1084,6 +1154,16 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
         metadata={metadata}
         passThreshold={template.passThreshold}
         styleConfig={template.styleConfig}
+      />
+
+      <BracketDistributionChartsPanel
+        students={students}
+        stats={stats}
+        metadata={metadata}
+        passThreshold={template.passThreshold}
+        excellenceThreshold={template.excellenceThreshold}
+        styleConfig={template.styleConfig}
+        reportLanguage={template.headerConfig.reportLanguage || 'ar'}
       />
 
       {(documentMode === 'cards' ||

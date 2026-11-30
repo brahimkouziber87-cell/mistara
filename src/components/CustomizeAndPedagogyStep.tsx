@@ -11,6 +11,7 @@ import {
   FileText,
   FileUp,
   ImagePlus,
+  Languages,
   Loader2,
   Paperclip,
   PenTool,
@@ -56,6 +57,10 @@ import {
   buildSmartLocalPedagogicalDiagnosis,
   computeItemMatrixStats,
 } from '../utils/pedagogicalAnalytics';
+import {
+  applyReportLanguageToTemplate,
+  localizeMetadataForReportLanguage,
+} from '../utils/templateLocalization';
 import { ColorThemeControlPanel } from './ColorThemeControlPanel';
 import { CompetencyBankPanel } from './CompetencyBankPanel';
 import { ItemAnalysisMatrixPanel } from './ItemAnalysisMatrixPanel';
@@ -616,6 +621,23 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
     }));
   };
 
+  const handleSwitchReportLanguage = (nextLang: ReportLanguage) => {
+    const metadataPatch = localizeMetadataForReportLanguage(metadata, nextLang);
+    if (Object.keys(metadataPatch).length > 0) {
+      onUpdateMetadata(metadataPatch);
+    }
+    const mergedMetadata = { ...metadata, ...metadataPatch };
+    onUpdateTemplate((prev) =>
+      applyReportLanguageToTemplate(prev, nextLang, {
+        metadata: mergedMetadata,
+        stats,
+        students,
+        itemDefinitions,
+        studentItemScores,
+      })
+    );
+  };
+
   const showTheme = activeTab === 'all' || activeTab === 'theme' || activeTab === 'layout';
   const showMetadata = activeTab === 'all' || activeTab === 'metadata';
   const showPedagogy = activeTab === 'all' || activeTab === 'pedagogy';
@@ -643,6 +665,40 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {/* Quick Report Language Switcher (العربية <-> Français) */}
+          <div
+            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1"
+            role="group"
+            aria-label="لغة التقرير"
+          >
+            <span className="inline-flex items-center gap-1 px-1.5 text-[11px] font-bold text-slate-600 whitespace-nowrap">
+              <Languages className="h-3.5 w-3.5 text-teal-700" />
+              <span>لغة التقرير:</span>
+            </span>
+            {(
+              [
+                { id: 'ar', label: 'العربية' },
+                { id: 'fr', label: 'Français' },
+              ] as { id: ReportLanguage; label: string }[]
+            ).map((opt) => {
+              const active = (template.headerConfig.reportLanguage || 'ar') === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleSwitchReportLanguage(opt.id)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-teal-700 text-white'
+                      : 'text-slate-700 hover:bg-white hover:text-slate-900'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
           <div className="flex items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1">
             {(
               [
@@ -1553,29 +1609,7 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                               const clonedSections = preset.sections.map((s) => ({ ...s }));
                               const clonedSignatures = preset.signatures.map((sig) => ({ ...sig }));
 
-                              if (prevLang === 'ar') {
-                                return {
-                                  ...preset,
-                                  sections: clonedSections,
-                                  signatures: clonedSignatures,
-                                  hasTwoPages: clonedSections.some((s) => s.enabled && s.page === 2),
-                                  brackets: nextBrackets,
-                                  styleConfig: nextStyleConfig,
-                                  headerConfig: {
-                                    ...preset.headerConfig,
-                                    ...preservedSignature,
-                                    ministryLine:
-                                      prev.headerConfig.ministryLine ||
-                                      preset.headerConfig.ministryLine,
-                                    reportLanguage: prevLang,
-                                    includeFrenchHeader: prevIncludeFr,
-                                  },
-                                  pedagogicalContent: prev.pedagogicalContent,
-                                  remediationCardsConfig: nextRemediationCardsConfig,
-                                };
-                              }
-                              const localized = getReportLabels(prevLang);
-                              return {
+                              const baseTemplate: ReportTemplateSchema = {
                                 ...preset,
                                 sections: clonedSections,
                                 signatures: clonedSignatures,
@@ -1585,17 +1619,26 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                                 headerConfig: {
                                   ...preset.headerConfig,
                                   ...preservedSignature,
+                                  ministryLine:
+                                    prev.headerConfig.ministryLine ||
+                                    preset.headerConfig.ministryLine,
                                   reportLanguage: prevLang,
                                   includeFrenchHeader: prevIncludeFr,
-                                  countryLine: localized.countryLine,
-                                  ministryLine: localized.ministryLine,
-                                  reportTitle: localized.defaultReportTitle,
-                                  reportSubtitle: localized.defaultReportSubtitle,
-                                  appendixTitle: localized.defaultAppendixTitle,
                                 },
                                 pedagogicalContent: prev.pedagogicalContent,
                                 remediationCardsConfig: nextRemediationCardsConfig,
                               };
+
+                              if (prevLang === 'ar') {
+                                return baseTemplate;
+                              }
+                              return applyReportLanguageToTemplate(baseTemplate, prevLang, {
+                                metadata,
+                                stats,
+                                students,
+                                itemDefinitions,
+                                studentItemScores,
+                              });
                             });
                           }}
                           className={`flex flex-col justify-between rounded-xl border p-3 text-right transition-all cursor-pointer ${
@@ -1814,10 +1857,10 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="text-xs font-bold text-slate-800">
-                        لغة التقرير والبطاقات (المسالك العامة والدولية BIOF / APIC)
+                        لغة التقرير والبطاقات (العربية ↔ Français / المسالك الدولية BIOF)
                       </h3>
                       <p className="text-[11px] text-slate-500">
-                        تبديل اتجاه الوثيقة (RTL/LTR) ومصطلحات التقرير وتصدير Word والتوليد التربوي
+                        يتم تحديث الترويسة، عناوين الأقسام، تقديرات الفئات، خانات التوقيع، والتشخيص التربوي تلقائياً عند التبديل
                       </p>
                     </div>
                     <button
@@ -1825,6 +1868,7 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                       onClick={() => {
                         const lang = template.headerConfig.reportLanguage || 'ar';
                         const localized = getReportLabels(lang);
+                        handleSwitchReportLanguage(lang);
                         onUpdateTemplate((prev) => ({
                           ...prev,
                           headerConfig: {
@@ -1837,9 +1881,9 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                           },
                         }));
                       }}
-                      className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 cursor-pointer"
+                      className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:bg-slate-100 cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      تطبيق العناوين الافتراضية لهذه اللغة
+                      استعادة النصوص الافتراضية لهذه اللغة
                     </button>
                   </div>
 
@@ -1869,48 +1913,7 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                         <button
                           key={langOpt.id}
                           type="button"
-                          onClick={() => {
-                            const localized = getReportLabels(langOpt.id);
-                            const prevLang = template.headerConfig.reportLanguage || 'ar';
-                            const prevDefaults = getReportLabels(prevLang);
-                            onUpdateTemplate((prev) => {
-                              const hc = prev.headerConfig;
-                              const isDefaultTitle =
-                                !hc.reportTitle || hc.reportTitle === prevDefaults.defaultReportTitle || hc.reportTitle === 'تقرير تحليل نتائج الفرض المحروس' || hc.reportTitle === 'بطاقة تقرير وتتبع الفرض المحروس';
-                              const isDefaultMinistry =
-                                !hc.ministryLine || hc.ministryLine === prevDefaults.ministryLine;
-                              const isDefaultCountry =
-                                !hc.countryLine || hc.countryLine === prevDefaults.countryLine;
-                              const isDefaultSub =
-                                !hc.reportSubtitle || hc.reportSubtitle === prevDefaults.defaultReportSubtitle;
-                              const isDefaultApp =
-                                !hc.appendixTitle || hc.appendixTitle === prevDefaults.defaultAppendixTitle;
-                              return {
-                                ...prev,
-                                headerConfig: {
-                                  ...hc,
-                                  reportLanguage: langOpt.id,
-                                  includeFrenchHeader:
-                                    langOpt.id === 'fr' ? true : hc.includeFrenchHeader,
-                                  countryLine: isDefaultCountry
-                                    ? localized.countryLine
-                                    : hc.countryLine,
-                                  ministryLine: isDefaultMinistry
-                                    ? localized.ministryLine
-                                    : hc.ministryLine,
-                                  reportTitle: isDefaultTitle
-                                    ? localized.defaultReportTitle
-                                    : hc.reportTitle,
-                                  reportSubtitle: isDefaultSub
-                                    ? localized.defaultReportSubtitle
-                                    : hc.reportSubtitle,
-                                  appendixTitle: isDefaultApp
-                                    ? localized.defaultAppendixTitle
-                                    : hc.appendixTitle,
-                                },
-                              };
-                            });
-                          }}
+                          onClick={() => handleSwitchReportLanguage(langOpt.id)}
                           className={`rounded-lg border p-2.5 text-right transition-all cursor-pointer ${
                             active
                               ? 'border-teal-700 bg-teal-50/80 ring-1 ring-teal-700/20'
