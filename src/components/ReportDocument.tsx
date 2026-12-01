@@ -1716,8 +1716,9 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
       return (
         <header className="space-y-1.5 text-center">
           <div
-            className="rounded-[4px] px-3 py-1.5"
+            className="rounded-[4px] border px-3 py-1.5"
             style={{
+              borderColor: `${accent}35`,
               background: `linear-gradient(180deg, ${accent}0c 0%, transparent 100%)`,
               borderBottom: `2px solid ${accent}`,
             }}
@@ -1729,13 +1730,17 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
             </p>
           </div>
           <div
-            className="rounded-[4px] border-y px-3 py-1"
+            className="rounded-[4px] border px-3 py-1"
             style={{
               borderColor: `${accent}45`,
+              borderRightWidth: '3px',
+              borderLeftWidth: '3px',
+              borderRightColor: accent,
+              borderLeftColor: accent,
               backgroundColor: `${accent}0a`,
             }}
           >
-            <h1 className="text-[15.5px] font-extrabold tracking-tight" style={{ color: accent }}>
+            <h1 className="text-[15px] font-extrabold tracking-tight" style={{ color: accent }}>
               {reportTitleDisplay} ({metadata.examNumber} — {metadata.semester})
             </h1>
             {reportSubtitleDisplay && (
@@ -1750,18 +1755,21 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
 
     return (
       <header className="space-y-1.5">
+        {/* Framed Three-Column Moroccan Ministerial Header with Vertical Dividers */}
         <div
-          className="grid grid-cols-12 items-start gap-2 rounded-t-[4px] px-2 pt-1 pb-1.5 text-[10px] leading-snug"
+          className="grid grid-cols-12 items-stretch divide-x rtl:divide-x-reverse rounded-[4px] border text-[10px] leading-snug"
           style={{
-            background: `linear-gradient(180deg, ${accent}0b 0%, transparent 100%)`,
+            borderColor: `${accent}38`,
+            background: `linear-gradient(180deg, ${accent}0b 0%, #ffffff 100%)`,
             borderBottom: `2px solid ${accent}`,
           }}
         >
-          <div className="col-span-5 text-start">
+          <div
+            className="col-span-5 flex flex-col justify-center px-2.5 py-1.5 text-start"
+            style={{ borderColor: `${accent}24` }}
+          >
             <div className="font-extrabold text-slate-900">{countryLineDisplay}</div>
-            <div className="font-bold text-slate-800">
-              {ministryLineDisplay}
-            </div>
+            <div className="font-bold text-slate-800">{ministryLineDisplay}</div>
             {metadata.academy && <div className="text-slate-700">{metadata.academy}</div>}
             {metadata.directorate && <div className="text-slate-700">{metadata.directorate}</div>}
             <div className="font-bold text-slate-900">
@@ -1769,25 +1777,49 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
             </div>
           </div>
 
-          <div className="col-span-4 pt-0.5 text-center">
-            <div className="font-extrabold" style={{ color: accent }}>
-              {metadata.subject ? `${labels.subjectPrefix} ${metadata.subject}` : reportTitleDisplay}
-              {metadata.cycle ? ` · ${metadata.cycle}` : ''}
+          <div
+            className="col-span-4 flex flex-col items-center justify-center px-2 py-1.5 text-center"
+            style={{ borderColor: `${accent}24` }}
+          >
+            <div
+              className="inline-flex flex-wrap items-center justify-center gap-1 rounded-[3px] border px-2.5 py-0.5 font-extrabold"
+              style={{
+                borderColor: `${accent}40`,
+                backgroundColor: `${accent}0c`,
+                color: accent,
+              }}
+            >
+              <span>
+                {metadata.subject
+                  ? `${labels.subjectPrefix} ${metadata.subject}`
+                  : reportTitleDisplay}
+              </span>
+              {metadata.cycle && (
+                <>
+                  <span aria-hidden="true" className="opacity-50">
+                    ·
+                  </span>
+                  <span>{metadata.cycle}</span>
+                </>
+              )}
             </div>
             {metadata.level && (
-              <div className="text-[9.5px] font-semibold text-slate-700">
+              <div className="mt-0.5 text-[9.5px] font-semibold text-slate-700">
                 {labels.levelLabel}: {metadata.level}
               </div>
             )}
             <div
-              className="mt-0.5 font-mono text-[9.5px] font-bold"
+              className="mt-0.5 font-mono text-[9.5px] font-bold tabular-nums"
               style={{ color: secondaryAccent }}
             >
               {labels.schoolYearLabel}: {metadata.schoolYear || '—'}
             </div>
           </div>
 
-          <div className="col-span-3 text-end text-[9.5px]">
+          <div
+            className="col-span-3 flex flex-col justify-center px-2.5 py-1.5 text-end text-[9.5px]"
+            style={{ borderColor: `${accent}24` }}
+          >
             {template.headerConfig.includeFrenchHeader && lang === 'ar' ? (
               <div dir="ltr" className="text-left leading-snug text-slate-700">
                 <div className="font-bold text-slate-900">Royaume du Maroc</div>
@@ -1798,7 +1830,8 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
             ) : (
               <div className="text-end">
                 <div className="font-bold text-slate-900">
-                  {labels.subjectPrefix} {metadata.subject || '—'} · {labels.classLabel}: {metadata.className || '—'}
+                  {labels.subjectPrefix} {metadata.subject || '—'} · {labels.classLabel}:{' '}
+                  {metadata.className || '—'}
                 </div>
                 <div className="text-slate-700">
                   {labels.teacherLabel}: {metadata.teacherName || '—'}
@@ -1814,19 +1847,23 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
           </div>
         </div>
 
-        {/* Executive Framed Report Title Centerpiece */}
+        {/* Framed Title Cartouche (خرطوشة العنوان الرئيسية) */}
         <div
-          className="rounded-[4px] border-y px-3 py-1 text-center"
+          className="rounded-[4px] border px-3 py-1 text-center"
           style={{
-            borderColor: `${accent}42`,
-            background: `linear-gradient(90deg, ${accent}05 0%, ${accent}0e 50%, ${secondaryAccent}08 100%)`,
+            borderColor: `${accent}48`,
+            borderRightWidth: '3.5px',
+            borderLeftWidth: '3.5px',
+            borderRightColor: accent,
+            borderLeftColor: secondaryAccent,
+            background: `linear-gradient(90deg, ${accent}06 0%, ${accent}11 50%, ${secondaryAccent}09 100%)`,
           }}
         >
           <div className="flex items-center justify-center gap-2">
             <span
               aria-hidden="true"
               className="h-[1px] w-7"
-              style={{ backgroundColor: `${secondaryAccent}80` }}
+              style={{ backgroundColor: `${secondaryAccent}85` }}
             />
             <span
               aria-hidden="true"
@@ -1844,7 +1881,7 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
             <span
               aria-hidden="true"
               className="h-[1px] w-7"
-              style={{ backgroundColor: `${secondaryAccent}80` }}
+              style={{ backgroundColor: `${secondaryAccent}85` }}
             />
           </div>
           {reportSubtitleDisplay && (
@@ -1919,14 +1956,15 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
         dir={labels.dir}
         className={`mt-8 print:mt-0 ${fontClass}`}
         innerPaddingClass={
-          isUltraDensePage2 ? 'p-[2.5mm]' : isDensePage2 ? 'p-[3.2mm]' : 'p-[4.2mm]'
+          isUltraDensePage2 ? 'p-[2.8mm]' : isDensePage2 ? 'p-[3.3mm]' : 'p-[4.2mm]'
         }
       >
-        {/* Top Zone: Page 2 Compact Header */}
+        {/* Top Zone: Page 2 Framed Compact Header & Appendix Cartouche */}
         <header
-          className="shrink-0 rounded-t-[3px] px-1.5 pt-0.5 pb-1"
+          className="shrink-0 rounded-[4px] border px-2 pt-1 pb-1.5"
           style={{
-            background: `linear-gradient(180deg, ${accent}0a 0%, transparent 100%)`,
+            borderColor: `${accent}38`,
+            background: `linear-gradient(180deg, ${accent}0a 0%, #ffffff 100%)`,
             borderBottom: `2px solid ${accent}`,
           }}
         >
@@ -1935,7 +1973,14 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
               {countryLineDisplay} · {ministryLineDisplay}
               {metadata.school ? ` · ${metadata.school}` : ''}
             </span>
-            <span className="font-bold" style={{ color: accent }}>
+            <span
+              className="rounded-[3px] border px-2 py-0.25 font-bold"
+              style={{
+                borderColor: `${accent}35`,
+                backgroundColor: `${accent}0a`,
+                color: accent,
+              }}
+            >
               {metadata.subject ? `${labels.subjectPrefix} ${metadata.subject} · ` : ''}
               {metadata.level || metadata.cycle}{' '}
               {metadata.schoolYear ? `(${metadata.schoolYear})` : ''}
@@ -1945,24 +1990,36 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
             </span>
           </div>
 
-          <h2
-            className="mt-0.5 text-center text-[12.5px] font-extrabold tracking-tight"
-            style={{ color: accent }}
+          <div
+            className="mt-1 rounded-[3px] border px-2.5 py-0.5 text-center"
+            style={{
+              borderColor: `${accent}42`,
+              borderRightWidth: '3px',
+              borderLeftWidth: '3px',
+              borderRightColor: accent,
+              borderLeftColor: secondaryAccent,
+              backgroundColor: `${accent}08`,
+            }}
           >
-            {labels.appendixPrefix} {metadata.examNumber} ({metadata.semester}):{' '}
-            {lang === 'ar'
-              ? template.headerConfig.appendixTitle || labels.defaultAppendixTitle
-              : template.headerConfig.appendixTitle &&
-                  !hasArabicText(template.headerConfig.appendixTitle)
-                ? template.headerConfig.appendixTitle
-                : labels.defaultAppendixTitle}
-          </h2>
+            <h2
+              className="text-[12px] font-extrabold tracking-tight"
+              style={{ color: accent }}
+            >
+              {labels.appendixPrefix} {metadata.examNumber} ({metadata.semester}):{' '}
+              {lang === 'ar'
+                ? template.headerConfig.appendixTitle || labels.defaultAppendixTitle
+                : template.headerConfig.appendixTitle &&
+                    !hasArabicText(template.headerConfig.appendixTitle)
+                  ? template.headerConfig.appendixTitle
+                  : labels.defaultAppendixTitle}
+            </h2>
+          </div>
 
           <div
             className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-[3px] border px-2.5 py-0.5 text-[9px] font-semibold"
             style={{
               borderColor: `${accent}30`,
-              backgroundColor: `${accent}07`,
+              backgroundColor: `${accent}06`,
             }}
           >
             <span>{labels.classLabel}: {metadata.className || '—'}</span>
@@ -2344,8 +2401,11 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
           </div>
 
           <footer
-            className="flex items-center justify-between border-t pt-1 text-[8.5px] text-slate-500"
-            style={{ borderColor: `${accent}30` }}
+            className="flex items-center justify-between rounded-[3px] border px-2.5 py-0.5 text-[8.5px] text-slate-600"
+            style={{
+              borderColor: `${accent}32`,
+              backgroundColor: `${accent}05`,
+            }}
           >
             <span>
               {[
@@ -2356,7 +2416,14 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
                 .filter(Boolean)
                 .join(' · ')}
             </span>
-            <span className="font-mono font-semibold tabular-nums" style={{ color: accent }}>
+            <span
+              className="rounded-[2px] border px-1.5 py-0.25 font-mono font-bold tabular-nums"
+              style={{
+                borderColor: `${accent}40`,
+                backgroundColor: '#ffffff',
+                color: accent,
+              }}
+            >
               {labels.pageOfTotal(reportStartPage + 1, totalPages)}
             </span>
           </footer>
@@ -2407,8 +2474,11 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
         </div>
 
         <footer
-          className="mt-1.5 flex items-center justify-between border-t pt-1 text-[9px] text-slate-500"
-          style={{ borderColor: `${accent}30` }}
+          className="mt-1.5 flex items-center justify-between rounded-[3px] border px-2.5 py-0.5 text-[9px] text-slate-600"
+          style={{
+            borderColor: `${accent}32`,
+            backgroundColor: `${accent}05`,
+          }}
         >
           <span>
             {[
@@ -2419,7 +2489,14 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
               .filter(Boolean)
               .join(' · ')}
           </span>
-          <span className="font-mono font-semibold tabular-nums" style={{ color: accent }}>
+          <span
+            className="rounded-[2px] border px-1.5 py-0.25 font-mono font-bold tabular-nums"
+            style={{
+              borderColor: `${accent}40`,
+              backgroundColor: '#ffffff',
+              color: accent,
+            }}
+          >
             {labels.pageOfTotal(reportStartPage, totalPages)}
           </span>
         </footer>
@@ -2467,12 +2544,19 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
             styleConfig={template.styleConfig}
             dir={labels.dir}
             className={`mt-8 print:mt-0 ${fontClass}`}
-            innerPaddingClass="p-[4.5mm]"
+            innerPaddingClass="p-[4.2mm]"
           >
             <div className="flex flex-1 flex-col min-h-0">
               <div
-                className="flex items-center justify-between border-b-2 pb-1.5 text-[10px]"
-                style={{ borderColor: accent }}
+                className="flex items-center justify-between rounded-[4px] border px-3 py-1.5 text-[10px]"
+                style={{
+                  borderColor: `${accent}45`,
+                  borderRightWidth: '3px',
+                  borderLeftWidth: '3px',
+                  borderRightColor: accent,
+                  borderLeftColor: secondaryAccent,
+                  backgroundColor: `${accent}08`,
+                }}
               >
                 <span className="font-extrabold" style={{ color: accent }}>
                   {labels.appendixPrefix} ({idx + 1} / {attachmentPages.length})
@@ -2488,21 +2572,31 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
                 <img
                   src={imgSrc}
                   alt={`${examAttachment?.fileName || 'Exam'} - ${idx + 1}`}
-                  className="max-h-[252mm] w-full object-contain"
+                  className="max-h-[250mm] w-full object-contain"
                 />
               </div>
             </div>
 
             <footer
-              className="mt-2 flex items-center justify-between border-t pt-1.5 text-[9px] text-slate-500"
-              style={{ borderColor: `${accent}30` }}
+              className="mt-2 flex items-center justify-between rounded-[3px] border px-2.5 py-0.5 text-[9px] text-slate-600"
+              style={{
+                borderColor: `${accent}32`,
+                backgroundColor: `${accent}05`,
+              }}
             >
               <span>
                 {[labels.footerBrand, examAttachment?.fileName || '']
                   .filter(Boolean)
                   .join(' · ')}
               </span>
-              <span className="font-mono font-semibold tabular-nums" style={{ color: accent }}>
+              <span
+                className="rounded-[2px] border px-1.5 py-0.25 font-mono font-bold tabular-nums"
+                style={{
+                  borderColor: `${accent}40`,
+                  backgroundColor: '#ffffff',
+                  color: accent,
+                }}
+              >
                 {labels.pageOfTotal(pageNumber, totalPages)}
               </span>
             </footer>

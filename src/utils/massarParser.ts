@@ -1724,29 +1724,39 @@ export function exportReportToWordDoc(
 
   const enabledSections = template.sections.filter((s) => s.enabled);
 
+  const hasArabicText = (val?: string) => Boolean(val && /[\u0600-\u06FF]/.test(val));
+
   const countryLineDisplay =
     lang === 'ar'
       ? template.headerConfig.countryLine || labels.countryLine
-      : labels.countryLine;
+      : template.headerConfig.countryLine && !hasArabicText(template.headerConfig.countryLine)
+        ? template.headerConfig.countryLine
+        : labels.countryLine;
   const ministryLineDisplay =
     lang === 'ar'
       ? template.headerConfig.ministryLine || labels.ministryLine
-      : labels.ministryLine;
+      : template.headerConfig.ministryLine && !hasArabicText(template.headerConfig.ministryLine)
+        ? template.headerConfig.ministryLine
+        : labels.ministryLine;
   const reportTitleDisplay =
     lang === 'ar'
       ? template.headerConfig.reportTitle || labels.defaultReportTitle
-      : template.headerConfig.reportTitle &&
-          template.headerConfig.reportTitle !== 'بطاقة تقرير وتتبع الفرض المحروس'
+      : template.headerConfig.reportTitle && !hasArabicText(template.headerConfig.reportTitle)
         ? template.headerConfig.reportTitle
         : labels.defaultReportTitle;
   const reportSubtitleDisplay =
     lang === 'ar'
       ? template.headerConfig.reportSubtitle
-      : labels.defaultReportSubtitle;
+      : template.headerConfig.reportSubtitle && !hasArabicText(template.headerConfig.reportSubtitle)
+        ? template.headerConfig.reportSubtitle
+        : labels.defaultReportSubtitle;
 
   const getLocalizedSectionTitle = (sec: { type: string; title: string }) => {
     if (lang === 'ar') return sec.title;
+    if (sec.title && !hasArabicText(sec.title)) return sec.title;
     switch (sec.type) {
+      case 'metadata_grid':
+        return labels.secMetadataGridTitle;
       case 'exam_content_box':
         return labels.examContentSectionTitle;
       case 'kpi_summary':
@@ -1756,12 +1766,26 @@ export function exportReportToWordDoc(
         return labels.bracketsSectionTitle;
       case 'chart_distribution':
         return labels.chartSectionTitle;
+      case 'gauss_curve_chart':
+        return labels.secGaussTitle;
       case 'top_and_struggling':
         return labels.topStrugglingTitle;
       case 'pedagogical_diagnosis':
         return labels.diagnosisSectionTitle;
       case 'remediation_plan':
         return labels.remediationPlanTitle;
+      case 'dual_roster_merit':
+        return labels.secDualRosterTitle;
+      case 'remediation_roster':
+        return labels.secRemediationRosterTitle;
+      case 'full_students_table':
+        return labels.secFullStudentsTitle;
+      case 'signatures':
+        return labels.secSignaturesTitle;
+      case 'custom_text':
+        return labels.secCustomTextTitle;
+      case 'custom_table':
+        return labels.secCustomTableTitle;
       default:
         return sec.title;
     }
@@ -1770,43 +1794,45 @@ export function exportReportToWordDoc(
   const renderHeaderHtml = () => {
     if (template.headerConfig.layout === 'three-column-moroccan') {
       return `
-        <table style="width:100%; border-collapse:collapse; border-bottom:2px solid ${accent}; margin-bottom:12px;">
+        <table style="width:100%; border-collapse:collapse; border:1px solid ${accent}55; border-bottom:2px solid ${accent}; background:#f8fafc; margin-bottom:6px;">
           <tr>
-            <td style="width:36%; text-align:${textAlign}; font-size:11.5px; line-height:1.55; vertical-align:top;">
+            <td style="width:38%; text-align:${textAlign}; font-size:11px; line-height:1.5; vertical-align:middle; padding:6px 8px; border-left:1px solid ${accent}30; border-right:1px solid ${accent}30;">
               <strong>${esc(countryLineDisplay)}</strong><br/>
               <strong>${esc(ministryLineDisplay)}</strong><br/>
               ${metadata.academy ? `${esc(metadata.academy)}<br/>` : ''}
               ${metadata.directorate ? `${esc(metadata.directorate)}<br/>` : ''}
               <strong>${esc(labels.schoolLabel)}: ${esc(metadata.school || '—')}</strong>
             </td>
-            <td style="width:28%; text-align:center; vertical-align:middle; padding:6px;">
-              <div style="border:1.5px solid ${accent}; padding:6px 10px; font-weight:bold; color:${accent}; font-size:14.5px;">
-                ${esc(reportTitleDisplay)}<br/>
-                <span style="font-size:12px;">${esc(metadata.examNumber)} — ${esc(metadata.semester)}</span>
+            <td style="width:28%; text-align:center; vertical-align:middle; padding:6px 8px; border-left:1px solid ${accent}30; border-right:1px solid ${accent}30;">
+              <div style="border:1px solid ${accent}55; background:#ffffff; padding:4px 8px; font-weight:bold; color:${accent}; font-size:11.5px;">
+                ${esc(metadata.subject ? `${labels.subjectPrefix} ${metadata.subject}` : reportTitleDisplay)}${metadata.cycle ? ` · ${esc(metadata.cycle)}` : ''}
               </div>
-              ${reportSubtitleDisplay ? `<div style="font-size:9.5px; color:#475569; margin-top:3px;">${esc(reportSubtitleDisplay)}</div>` : ''}
-              <div style="font-size:10.5px; color:#334155; margin-top:4px; font-weight:bold;">
-                ${esc(metadata.subject ? `${labels.subjectPrefix} ${metadata.subject}` : '')}${metadata.cycle ? ` · ${esc(metadata.cycle)}` : ''}
-              </div>
-              <div style="font-size:10.5px; color:#475569; margin-top:2px;">${esc(labels.schoolYearLabel)}: ${esc(metadata.schoolYear || '—')}</div>
+              ${metadata.level ? `<div style="font-size:10px; color:#334155; margin-top:3px; font-weight:bold;">${esc(labels.levelLabel)}: ${esc(metadata.level)}</div>` : ''}
+              <div style="font-size:10px; color:${secondaryAccent}; margin-top:2px; font-weight:bold;">${esc(labels.schoolYearLabel)}: ${esc(metadata.schoolYear || '—')}</div>
             </td>
-            <td style="width:36%; text-align:${oppositeAlign}; font-size:11px; line-height:1.55; vertical-align:top; direction:${template.headerConfig.includeFrenchHeader && lang === 'ar' ? 'ltr' : labels.dir};">
+            <td style="width:34%; text-align:${oppositeAlign}; font-size:10.5px; line-height:1.5; vertical-align:middle; padding:6px 8px; direction:${template.headerConfig.includeFrenchHeader && lang === 'ar' ? 'ltr' : labels.dir};">
               ${
                 template.headerConfig.includeFrenchHeader && lang === 'ar'
                   ? `<strong>Royaume du Maroc</strong><br/>${esc(getReportLabels('fr').ministryLine)}<br/>Année scolaire : ${esc(metadata.schoolYear || '—')}<br/>Matière : ${esc(metadata.subject || '—')}<br/>Classe : ${esc(metadata.className || '—')}${metadata.level ? ` (${esc(metadata.level)})` : ''}`
-                  : `<div style="text-align:${oppositeAlign};"><strong>${esc(labels.subjectPrefix)}</strong> ${esc(metadata.subject || '—')}<br/><strong>${esc(labels.levelLabel)}:</strong> ${esc(metadata.level || metadata.cycle || '—')}<br/><strong>${esc(labels.classLabel)}:</strong> ${esc(metadata.className || '—')}<br/><strong>${esc(labels.teacherLabel)}:</strong> ${esc(metadata.teacherName || '—')}<br/><span style="font-size:10px; color:#475569;">${esc(labels.memoRefLabel)}</span></div>`
+                  : `<div style="text-align:${oppositeAlign};"><strong>${esc(labels.subjectPrefix)}</strong> ${esc(metadata.subject || '—')} · <strong>${esc(labels.classLabel)}:</strong> ${esc(metadata.className || '—')}<br/><strong>${esc(labels.teacherLabel)}:</strong> ${esc(metadata.teacherName || '—')}<br/><span style="font-size:9.5px; color:${secondaryAccent}; font-weight:bold;">${esc(labels.memoRefLabel)}</span></div>`
               }
             </td>
           </tr>
         </table>
+        <div style="border:1px solid ${accent}55; border-right:3.5px solid ${accent}; border-left:3.5px solid ${secondaryAccent}; background:#f8fafc; padding:5px 10px; text-align:center; margin-bottom:10px;">
+          <div style="font-size:14.5px; font-weight:bold; color:${accent};">
+            ${esc(reportTitleDisplay)} — ${esc(metadata.examNumber)} (${esc(metadata.semester)})
+          </div>
+          ${reportSubtitleDisplay ? `<div style="font-size:9.5px; color:#475569; margin-top:2px;">${esc(reportSubtitleDisplay)}</div>` : ''}
+        </div>
       `;
     }
     return `
-      <div style="text-align:center; border-bottom:2px solid ${accent}; padding-bottom:10px; margin-bottom:12px;">
+      <div style="text-align:center; border:1px solid ${accent}45; border-bottom:2px solid ${accent}; padding:8px 10px; margin-bottom:8px;">
         <div style="font-size:12px; color:#334155; font-weight:bold;">${esc(countryLineDisplay)} — ${esc(ministryLineDisplay)}</div>
-        <div style="font-size:11.5px; color:#475569;">${[metadata.academy, metadata.directorate, metadata.school].filter(Boolean).map(esc).join(' · ') || '—'}</div>
-        <h1 style="margin:6px 0 3px; font-size:18px; color:${accent};">${esc(reportTitleDisplay)} (${esc(metadata.examNumber)} — ${esc(metadata.semester)})</h1>
-        <div style="font-size:11px; color:#475569;">${esc(reportSubtitleDisplay)}</div>
+        <div style="font-size:11px; color:#475569;">${[metadata.academy, metadata.directorate, metadata.school].filter(Boolean).map(esc).join(' · ') || '—'}</div>
+        <h1 style="margin:6px 0 3px; font-size:16px; color:${accent};">${esc(reportTitleDisplay)} (${esc(metadata.examNumber)} — ${esc(metadata.semester)})</h1>
+        <div style="font-size:10.5px; color:#475569;">${esc(reportSubtitleDisplay)}</div>
       </div>
     `;
   };
@@ -2487,25 +2513,44 @@ export function exportReportToWordDoc(
       </div>`
       : '';
 
+  const resolvedFrame =
+    template.styleConfig.frameStyle ||
+    (!template.styleConfig.showOuterFrame
+      ? 'none'
+      : template.styleConfig.borderStyle === 'official-double'
+      ? 'classic-double'
+      : 'double-inset');
+
+  const wordFrameCss =
+    resolvedFrame === 'none'
+      ? 'padding: 2mm;'
+      : resolvedFrame === 'classic-double'
+      ? `border: 3pt double ${accent}; padding: 4mm;`
+      : resolvedFrame === 'top-bottom-bands'
+      ? `border-top: 2.5pt solid ${accent}; border-bottom: 2pt solid ${secondaryAccent}; border-left: 0.75pt solid #cbd5e1; border-right: 0.75pt solid #cbd5e1; padding: 4mm;`
+      : `border: 1.5pt solid ${accent}; padding: 4mm;`;
+
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="${lang}" dir="${labels.dir}">
     <head>
       <meta charset="utf-8" />
       <title>${esc(reportTitleDisplay)}</title>
       <style>
-        @page { size: A4 portrait; margin: 1cm; }
+        @page { size: A4 portrait; margin: 0.8cm; }
         body { font-family: ${font}; direction: ${labels.dir}; text-align: ${textAlign}; color: #0f172a; }
       </style>
     </head>
     <body>
-      ${renderHeaderHtml()}
-      ${bodyParts.join('\n')}
-      ${itemMatrixHtml}
-      ${postImpactHtml}
-      ${attachmentHtml}
-      ${extraAppendixHtml ? `<div style="page-break-before: always; margin-top: 12px;">${extraAppendixHtml}</div>` : ''}
-      <div style="margin-top:12px; border-top:1px solid #e2e8f0; padding-top:4px; font-size:9.5px; color:#64748b; text-align:${textAlign};">
-        ${esc(labels.footerBrand)} · ${esc(labels.footerCompliance)} · ${esc(labels.footerReportPrefix)} ${esc(metadata.examNumber)}${metadata.className ? ` (${esc(metadata.className)})` : ''}
+      <div style="${wordFrameCss}">
+        ${renderHeaderHtml()}
+        ${bodyParts.join('\n')}
+        ${itemMatrixHtml}
+        ${postImpactHtml}
+        ${attachmentHtml}
+        ${extraAppendixHtml ? `<div style="page-break-before: always; margin-top: 12px;">${extraAppendixHtml}</div>` : ''}
+        <div style="margin-top:12px; border:1px solid ${accent}40; background:#f8fafc; padding:4px 8px; font-size:9.5px; color:#475569; text-align:${textAlign};">
+          ${esc(labels.footerBrand)} · ${esc(labels.footerCompliance)} · ${esc(labels.footerReportPrefix)} ${esc(metadata.examNumber)}${metadata.className ? ` (${esc(metadata.className)})` : ''}
+        </div>
       </div>
     </body>
     </html>
