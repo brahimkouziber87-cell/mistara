@@ -1792,6 +1792,15 @@ export function exportReportToWordDoc(
   };
 
   const renderHeaderHtml = () => {
+    const cartoucheHtml = `
+      <div style="border:1px solid ${accent}55; border-right:3.5px solid ${accent}; border-left:3.5px solid ${secondaryAccent}; background:#f8fafc; padding:5px 10px; text-align:center; margin-bottom:10px;">
+        <div style="font-size:14.5px; font-weight:bold; color:${accent};">
+          ${esc(reportTitleDisplay)} — ${esc(metadata.examNumber)} (${esc(metadata.semester)})
+        </div>
+        ${reportSubtitleDisplay ? `<div style="font-size:9.5px; color:#475569; margin-top:2px;">${esc(reportSubtitleDisplay)}</div>` : ''}
+      </div>
+    `;
+
     if (template.headerConfig.layout === 'three-column-moroccan') {
       return `
         <table style="width:100%; border-collapse:collapse; border:1px solid ${accent}55; border-bottom:2px solid ${accent}; background:#f8fafc; margin-bottom:6px;">
@@ -1819,21 +1828,43 @@ export function exportReportToWordDoc(
             </td>
           </tr>
         </table>
-        <div style="border:1px solid ${accent}55; border-right:3.5px solid ${accent}; border-left:3.5px solid ${secondaryAccent}; background:#f8fafc; padding:5px 10px; text-align:center; margin-bottom:10px;">
-          <div style="font-size:14.5px; font-weight:bold; color:${accent};">
-            ${esc(reportTitleDisplay)} — ${esc(metadata.examNumber)} (${esc(metadata.semester)})
-          </div>
-          ${reportSubtitleDisplay ? `<div style="font-size:9.5px; color:#475569; margin-top:2px;">${esc(reportSubtitleDisplay)}</div>` : ''}
-        </div>
+        ${cartoucheHtml}
       `;
     }
+
+    if (template.headerConfig.layout === 'two-column') {
+      return `
+        <table style="width:100%; border-collapse:collapse; border:1px solid ${accent}55; border-bottom:2px solid ${accent}; background:#f8fafc; margin-bottom:6px;">
+          <tr>
+            <td style="width:50%; text-align:${textAlign}; font-size:11px; line-height:1.5; vertical-align:middle; padding:6px 10px; border-left:1px solid ${accent}30; border-right:1px solid ${accent}30;">
+              <strong>${esc(countryLineDisplay)}</strong><br/>
+              <strong>${esc(ministryLineDisplay)}</strong><br/>
+              ${metadata.academy ? `${esc(metadata.academy)}<br/>` : ''}
+              ${metadata.directorate ? `${esc(metadata.directorate)}<br/>` : ''}
+              <strong>${esc(labels.schoolLabel)}: ${esc(metadata.school || '—')}</strong>
+            </td>
+            <td style="width:50%; text-align:${oppositeAlign}; font-size:11px; line-height:1.5; vertical-align:middle; padding:6px 10px;">
+              <div style="display:inline-block; border:1px solid ${accent}55; background:#ffffff; padding:3px 8px; font-weight:bold; color:${accent}; font-size:11.5px;">
+                ${esc(metadata.subject ? `${labels.subjectPrefix} ${metadata.subject}` : reportTitleDisplay)}${metadata.cycle ? ` · ${esc(metadata.cycle)}` : ''}
+              </div><br/>
+              <strong>${esc(labels.classLabel)}:</strong> ${esc(metadata.className || '—')}${metadata.level ? ` (${esc(metadata.level)})` : ''} · <strong>${esc(labels.teacherLabel)}:</strong> ${esc(metadata.teacherName || '—')}<br/>
+              <span style="font-size:10px; color:${secondaryAccent}; font-weight:bold;">${esc(labels.schoolYearLabel)}: ${esc(metadata.schoolYear || '—')} · ${esc(labels.memoRefLabel)}</span>
+            </td>
+          </tr>
+        </table>
+        ${cartoucheHtml}
+      `;
+    }
+
     return `
-      <div style="text-align:center; border:1px solid ${accent}45; border-bottom:2px solid ${accent}; padding:8px 10px; margin-bottom:8px;">
-        <div style="font-size:12px; color:#334155; font-weight:bold;">${esc(countryLineDisplay)} — ${esc(ministryLineDisplay)}</div>
+      <div style="text-align:center; border:1px solid ${accent}45; border-bottom:2px solid ${accent}; background:#f8fafc; padding:8px 10px; margin-bottom:6px;">
+        <div style="font-size:12px; color:#0f172a; font-weight:bold;">${esc(countryLineDisplay)} — ${esc(ministryLineDisplay)}</div>
         <div style="font-size:11px; color:#475569;">${[metadata.academy, metadata.directorate, metadata.school].filter(Boolean).map(esc).join(' · ') || '—'}</div>
-        <h1 style="margin:6px 0 3px; font-size:16px; color:${accent};">${esc(reportTitleDisplay)} (${esc(metadata.examNumber)} — ${esc(metadata.semester)})</h1>
-        <div style="font-size:10.5px; color:#475569;">${esc(reportSubtitleDisplay)}</div>
+        <div style="font-size:10.5px; color:${accent}; font-weight:bold; margin-top:3px;">
+          ${esc(metadata.subject ? `${labels.subjectPrefix} ${metadata.subject}` : reportTitleDisplay)}${metadata.cycle ? ` · ${esc(metadata.cycle)}` : ''} · ${esc(labels.schoolYearLabel)}: ${esc(metadata.schoolYear || '—')}
+        </div>
       </div>
+      ${cartoucheHtml}
     `;
   };
 
@@ -2521,14 +2552,25 @@ export function exportReportToWordDoc(
       ? 'classic-double'
       : 'double-inset');
 
+  const weightMult =
+    template.styleConfig.frameThickness === 'fine'
+      ? 0.78
+      : template.styleConfig.frameThickness === 'bold'
+      ? 1.35
+      : 1;
+
   const wordFrameCss =
     resolvedFrame === 'none'
       ? 'padding: 2mm;'
       : resolvedFrame === 'classic-double'
-      ? `border: 3pt double ${accent}; padding: 4mm;`
+      ? `border: ${(3 * weightMult).toFixed(1)}pt double ${accent}; padding: 4mm;`
+      : resolvedFrame === 'certificate-guilloche'
+      ? `border: ${(2.2 * weightMult).toFixed(1)}pt double ${accent}; outline: 1pt dotted ${secondaryAccent}; padding: 4mm;`
+      : resolvedFrame === 'moroccan-arabesque'
+      ? `border: ${(2 * weightMult).toFixed(1)}pt solid ${accent}; border-top: ${(3 * weightMult).toFixed(1)}pt double ${secondaryAccent}; border-bottom: ${(3 * weightMult).toFixed(1)}pt double ${secondaryAccent}; padding: 4mm;`
       : resolvedFrame === 'top-bottom-bands'
-      ? `border-top: 2.5pt solid ${accent}; border-bottom: 2pt solid ${secondaryAccent}; border-left: 0.75pt solid #cbd5e1; border-right: 0.75pt solid #cbd5e1; padding: 4mm;`
-      : `border: 1.5pt solid ${accent}; padding: 4mm;`;
+      ? `border-top: ${(2.5 * weightMult).toFixed(1)}pt solid ${accent}; border-bottom: ${(2 * weightMult).toFixed(1)}pt solid ${secondaryAccent}; border-left: 0.75pt solid #cbd5e1; border-right: 0.75pt solid #cbd5e1; padding: 4mm;`
+      : `border: ${(1.6 * weightMult).toFixed(1)}pt solid ${accent}; padding: 4mm;`;
 
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="${lang}" dir="${labels.dir}">

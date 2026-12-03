@@ -40,6 +40,7 @@ import {
 } from '../utils/pdfExporter';
 import { computeItemMatrixStats } from '../utils/pedagogicalAnalytics';
 import { GaussDistributionDataset } from './GaussDistributionPanel';
+import { ReportSheetFrame } from './ReportSheetFrame';
 
 interface AnalyticsSummaryExportModalProps {
   isOpen: boolean;
@@ -826,16 +827,22 @@ export const AnalyticsSummaryExportModal: React.FC<
             ref={sheetContainerRef}
             className="mx-auto flex justify-center"
           >
-            {/* Unified A4 Report Sheet (210mm x 296mm exact A4 geometry) */}
-            <div
+            {/* Unified A4 Report Sheet (210mm x 296mm exact A4 geometry with Architectural Frame) */}
+            <ReportSheetFrame
+              styleConfig={primarySource.template.styleConfig}
               dir="rtl"
-              className="report-sheet flex w-[794px] shrink-0 flex-col justify-between overflow-hidden rounded-none border border-slate-300 bg-white p-5 text-slate-900 shadow-lg"
-              style={{
-                fontFamily: "'Cairo', 'Tajawal', sans-serif",
-              }}
+              className="w-[794px] shrink-0 font-cairo shadow-lg"
+              innerPaddingClass="p-[4.2mm]"
             >
               {/* 1. OFFICIAL MINISTRY & COUNCIL HEADER */}
-              <div className="border-b-2 pb-3" style={{ borderColor: themeAccent }}>
+              <div
+                className="rounded-[4px] border p-2.5"
+                style={{
+                  borderColor: `${themeAccent}40`,
+                  borderBottom: `2px solid ${themeAccent}`,
+                  background: `linear-gradient(180deg, ${themeAccent}0a 0%, #ffffff 100%)`,
+                }}
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-0.5 text-right text-[10px] font-bold leading-snug text-slate-700">
                     <div>المملكة المغربية</div>
@@ -1786,7 +1793,29 @@ export const AnalyticsSummaryExportModal: React.FC<
                   </div>
                 );
               })()}
-            </div>
+
+              {/* Framed Bottom Page-Numbering Bar */}
+              <footer
+                className="mt-2 flex items-center justify-between rounded-[3px] border px-2.5 py-0.5 text-[9px] text-slate-600"
+                style={{
+                  borderColor: `${themeAccent}35`,
+                  backgroundColor: `${themeAccent}06`,
+                }}
+              >
+                <span className="font-medium">
+                  منظومة مسار لتقارير الفروض المحروسة · مطابق للمذكرة الوزارية 142-08 · ملخص المجلس التعليمي
+                </span>
+                <span
+                  className="rounded-[2px] border bg-white px-1.5 py-[0.5px] font-mono font-bold tabular-nums"
+                  style={{
+                    borderColor: `${themeAccent}45`,
+                    color: themeAccent,
+                  }}
+                >
+                  صفحة 1 من 1
+                </span>
+              </footer>
+            </ReportSheetFrame>
           </div>
         </div>
       </div>

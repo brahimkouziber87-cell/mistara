@@ -796,7 +796,10 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
     template.styleConfig.fontFamily,
     template.styleConfig.fontScale,
     template.styleConfig.showOuterFrame,
+    template.styleConfig.frameStyle,
     template.styleConfig.borderStyle,
+    template.headerConfig.layout,
+    template.headerConfig.reportLanguage,
     template.signatures.length,
   ]);
 
@@ -1321,9 +1324,16 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
         return (
           <div key={sec.id} className="avoid-break">
             {renderSectionBanner(secTitle)}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
-              <div className="rounded border border-slate-300 p-2.5">
-                <h4 className="mb-1.5 font-bold text-emerald-800">
+            <div
+              className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs ${
+                isBannerStyle
+                  ? 'rounded-b-[4px] border border-t-0 bg-white p-2'
+                  : ''
+              }`}
+              style={isBannerStyle ? { borderColor: `${accent}35` } : undefined}
+            >
+              <div className="rounded-[3px] border border-emerald-200/90 bg-emerald-50/25 p-2">
+                <h4 className="mb-1 border-b border-emerald-200/70 pb-0.5 font-bold text-emerald-800">
                   {labels.topStudentsTitle} (≥ {template.excellenceThreshold}/20) — {stats.topStudents.length}
                 </h4>
                 <p className="leading-relaxed text-slate-700">
@@ -1334,8 +1344,8 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
                     : labels.noTopStudents}
                 </p>
               </div>
-              <div className="rounded border border-slate-300 p-2.5">
-                <h4 className="mb-1.5 font-bold text-red-700">
+              <div className="rounded-[3px] border border-red-200/90 bg-red-50/25 p-2">
+                <h4 className="mb-1 border-b border-red-200/70 pb-0.5 font-bold text-red-700">
                   {labels.strugglingStudentsTitle} (&lt; {template.passThreshold}/20) —{' '}
                   {stats.strugglingStudents.length}
                 </h4>
@@ -1597,7 +1607,12 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
         return (
           <div key={sec.id} className="avoid-break">
             {renderSectionBanner(secTitle)}
-            <div className="rounded border border-slate-300 bg-white p-3 text-xs leading-relaxed text-slate-800">
+            <div
+              className={`${
+                isBannerStyle ? 'rounded-b-[4px] border-t-0' : 'rounded-[4px]'
+              } border bg-white p-2.5 text-xs leading-relaxed text-slate-800`}
+              style={{ borderColor: `${accent}35` }}
+            >
               {sec.bodyText || sec.description || ''}
             </div>
           </div>
@@ -1711,6 +1726,51 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
         ? template.headerConfig.reportSubtitle
         : labels.defaultReportSubtitle;
 
+  const renderTitleCartouche = () => (
+    <div
+      className="rounded-[4px] border px-3 py-1 text-center"
+      style={{
+        borderColor: `${accent}48`,
+        borderRightWidth: '3.5px',
+        borderLeftWidth: '3.5px',
+        borderRightColor: accent,
+        borderLeftColor: secondaryAccent,
+        background: `linear-gradient(90deg, ${accent}06 0%, ${accent}11 50%, ${secondaryAccent}09 100%)`,
+      }}
+    >
+      <div className="flex items-center justify-center gap-2">
+        <span
+          aria-hidden="true"
+          className="h-[1px] w-7"
+          style={{ backgroundColor: `${secondaryAccent}85` }}
+        />
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rotate-45"
+          style={{ backgroundColor: secondaryAccent }}
+        />
+        <h1 className="text-[14.5px] font-extrabold tracking-tight" style={{ color: accent }}>
+          {reportTitleDisplay} — {metadata.examNumber} ({metadata.semester})
+        </h1>
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rotate-45"
+          style={{ backgroundColor: secondaryAccent }}
+        />
+        <span
+          aria-hidden="true"
+          className="h-[1px] w-7"
+          style={{ backgroundColor: `${secondaryAccent}85` }}
+        />
+      </div>
+      {reportSubtitleDisplay && (
+        <p className="mt-0.5 text-[9px] font-medium text-slate-600">
+          {reportSubtitleDisplay}
+        </p>
+      )}
+    </div>
+  );
+
   const renderPage1Header = () => {
     if (template.headerConfig.layout === 'centered') {
       return (
@@ -1718,8 +1778,8 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
           <div
             className="rounded-[4px] border px-3 py-1.5"
             style={{
-              borderColor: `${accent}35`,
-              background: `linear-gradient(180deg, ${accent}0c 0%, transparent 100%)`,
+              borderColor: `${accent}38`,
+              background: `linear-gradient(180deg, ${accent}0c 0%, #ffffff 100%)`,
               borderBottom: `2px solid ${accent}`,
             }}
           >
@@ -1728,27 +1788,96 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
             <p className="text-[10px] text-slate-600">
               {[metadata.academy, metadata.directorate, metadata.school].filter(Boolean).join(' · ') || '—'}
             </p>
+            <div className="mt-1 inline-flex flex-wrap items-center justify-center gap-2">
+              <span
+                className="rounded-[3px] border px-2 py-0.25 text-[9.5px] font-extrabold"
+                style={{
+                  borderColor: `${accent}40`,
+                  backgroundColor: `${accent}0c`,
+                  color: accent,
+                }}
+              >
+                {metadata.subject ? `${labels.subjectPrefix} ${metadata.subject}` : reportTitleDisplay}
+                {metadata.cycle ? ` · ${metadata.cycle}` : ''}
+              </span>
+              <span
+                className="font-mono text-[9.5px] font-bold tabular-nums"
+                style={{ color: secondaryAccent }}
+              >
+                {labels.schoolYearLabel}: {metadata.schoolYear || '—'}
+              </span>
+            </div>
           </div>
+          {renderTitleCartouche()}
+        </header>
+      );
+    }
+
+    if (template.headerConfig.layout === 'two-column') {
+      return (
+        <header className="space-y-1.5">
           <div
-            className="rounded-[4px] border px-3 py-1"
+            className="grid grid-cols-12 items-stretch divide-x rtl:divide-x-reverse rounded-[4px] border text-[10px] leading-snug"
             style={{
-              borderColor: `${accent}45`,
-              borderRightWidth: '3px',
-              borderLeftWidth: '3px',
-              borderRightColor: accent,
-              borderLeftColor: accent,
-              backgroundColor: `${accent}0a`,
+              borderColor: `${accent}38`,
+              background: `linear-gradient(180deg, ${accent}0b 0%, #ffffff 100%)`,
+              borderBottom: `2px solid ${accent}`,
             }}
           >
-            <h1 className="text-[15px] font-extrabold tracking-tight" style={{ color: accent }}>
-              {reportTitleDisplay} ({metadata.examNumber} — {metadata.semester})
-            </h1>
-            {reportSubtitleDisplay && (
-              <p className="mt-0.5 text-[9.5px] font-medium text-slate-600">
-                {reportSubtitleDisplay}
-              </p>
-            )}
+            <div
+              className="col-span-6 flex flex-col justify-center px-3 py-1.5 text-start"
+              style={{ borderColor: `${accent}24` }}
+            >
+              <div className="font-extrabold text-slate-900">{countryLineDisplay}</div>
+              <div className="font-bold text-slate-800">{ministryLineDisplay}</div>
+              {metadata.academy && <div className="text-slate-700">{metadata.academy}</div>}
+              {metadata.directorate && <div className="text-slate-700">{metadata.directorate}</div>}
+              <div className="font-bold text-slate-900">
+                {labels.schoolLabel}: {metadata.school || '—'}
+              </div>
+            </div>
+
+            <div
+              className="col-span-6 flex flex-col items-end justify-center px-3 py-1.5 text-end"
+              style={{ borderColor: `${accent}24` }}
+            >
+              <div
+                className="inline-flex flex-wrap items-center justify-end gap-1 rounded-[3px] border px-2.5 py-0.5 font-extrabold"
+                style={{
+                  borderColor: `${accent}40`,
+                  backgroundColor: `${accent}0c`,
+                  color: accent,
+                }}
+              >
+                <span>
+                  {metadata.subject
+                    ? `${labels.subjectPrefix} ${metadata.subject}`
+                    : reportTitleDisplay}
+                </span>
+                {metadata.cycle && (
+                  <>
+                    <span aria-hidden="true" className="opacity-50">
+                      ·
+                    </span>
+                    <span>{metadata.cycle}</span>
+                  </>
+                )}
+              </div>
+              <div className="mt-0.5 font-semibold text-slate-800">
+                {labels.classLabel}: {metadata.className || '—'}
+                {metadata.level ? ` (${metadata.level})` : ''} · {labels.teacherLabel}:{' '}
+                {metadata.teacherName || '—'}
+              </div>
+              <div
+                className="mt-0.5 font-mono text-[9.5px] font-bold tabular-nums"
+                style={{ color: secondaryAccent }}
+              >
+                {labels.schoolYearLabel}: {metadata.schoolYear || '—'} · {labels.memoRefLabel}
+              </div>
+            </div>
           </div>
+
+          {renderTitleCartouche()}
         </header>
       );
     }
@@ -1848,48 +1977,7 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
         </div>
 
         {/* Framed Title Cartouche (خرطوشة العنوان الرئيسية) */}
-        <div
-          className="rounded-[4px] border px-3 py-1 text-center"
-          style={{
-            borderColor: `${accent}48`,
-            borderRightWidth: '3.5px',
-            borderLeftWidth: '3.5px',
-            borderRightColor: accent,
-            borderLeftColor: secondaryAccent,
-            background: `linear-gradient(90deg, ${accent}06 0%, ${accent}11 50%, ${secondaryAccent}09 100%)`,
-          }}
-        >
-          <div className="flex items-center justify-center gap-2">
-            <span
-              aria-hidden="true"
-              className="h-[1px] w-7"
-              style={{ backgroundColor: `${secondaryAccent}85` }}
-            />
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rotate-45"
-              style={{ backgroundColor: secondaryAccent }}
-            />
-            <h1 className="text-[14.5px] font-extrabold tracking-tight" style={{ color: accent }}>
-              {reportTitleDisplay} — {metadata.examNumber} ({metadata.semester})
-            </h1>
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rotate-45"
-              style={{ backgroundColor: secondaryAccent }}
-            />
-            <span
-              aria-hidden="true"
-              className="h-[1px] w-7"
-              style={{ backgroundColor: `${secondaryAccent}85` }}
-            />
-          </div>
-          {reportSubtitleDisplay && (
-            <p className="mt-0.5 text-[9px] font-medium text-slate-600">
-              {reportSubtitleDisplay}
-            </p>
-          )}
-        </div>
+        {renderTitleCartouche()}
       </header>
     );
   };
@@ -2238,7 +2326,10 @@ export const ReportDocument: React.FC<ReportDocumentProps> = ({
         {/* Bottom Zone: Need Groups + Attendance + Signatures + Footer */}
         <div className="shrink-0 space-y-1.5">
           {/* Pedagogical Need Groups Summary Strip */}
-          <div className="avoid-break grid grid-cols-3 divide-x rtl:divide-x-reverse divide-slate-200 rounded border border-slate-300 bg-slate-50/70 text-center text-[9px]">
+          <div
+            className="avoid-break grid grid-cols-3 divide-x rtl:divide-x-reverse divide-slate-200 rounded-[4px] border bg-slate-50/70 text-center text-[9px]"
+            style={{ borderColor: `${accent}35` }}
+          >
             <div className="px-2 py-1">
               <div className="font-bold text-emerald-800">
                 {labels.needGroupExcellence} (≥{template.excellenceThreshold}/20):{' '}

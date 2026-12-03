@@ -34,7 +34,9 @@ import {
   MassarMetadata,
   ReportFontFamily,
   ReportFontScale,
+  ReportFrameCornerOrnament,
   ReportFrameStyle,
+  ReportFrameWatermark,
   ReportLanguage,
   ReportTemplateSchema,
   StudentItemScores,
@@ -512,7 +514,7 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
               <span className="text-slate-300" aria-hidden="true">|</span>
 
               <span className="text-[11px] font-bold text-slate-700 whitespace-nowrap">
-                الإطار:
+                إطار التقرير:
               </span>
               <select
                 aria-label="اختيار إطار صفحة التقرير"
@@ -535,6 +537,54 @@ export const ReportPreviewStep: React.FC<ReportPreviewStepProps> = ({
                     {opt.name}
                   </option>
                 ))}
+              </select>
+
+              <select
+                aria-label="زخرفة زوايا الإطار"
+                title="زخرفة زوايا الإطار وتاج المحور"
+                value={
+                  template.styleConfig.frameCornerOrnament ||
+                  (resolveReportFrameStyle(template.styleConfig) === 'moroccan-arabesque'
+                    ? 'moroccan-star'
+                    : 'geometric')
+                }
+                onChange={(e) => {
+                  const nextOrnament = e.target.value as ReportFrameCornerOrnament;
+                  onUpdateTemplate((prev) => ({
+                    ...prev,
+                    styleConfig: {
+                      ...prev.styleConfig,
+                      frameCornerOrnament: nextOrnament,
+                    },
+                  }));
+                }}
+                className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-teal-700 focus:outline-none"
+              >
+                <option value="geometric">زوايا هندسية</option>
+                <option value="moroccan-star">نجمة مغربية ۞</option>
+                <option value="minimal">زوايا صافية</option>
+              </select>
+
+              <select
+                aria-label="العلامة المائية الخلفية للورقة"
+                title="العلامة المائية الخلفية الرسمية للورقة"
+                value={template.styleConfig.frameWatermark || 'none'}
+                onChange={(e) => {
+                  const nextWatermark = e.target.value as ReportFrameWatermark;
+                  onUpdateTemplate((prev) => ({
+                    ...prev,
+                    styleConfig: {
+                      ...prev.styleConfig,
+                      frameWatermark: nextWatermark,
+                    },
+                  }));
+                }}
+                className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-teal-700 focus:outline-none"
+              >
+                <option value="none">بدون علامة مائية</option>
+                <option value="ministry-emblem">شعار النجمة المغربية</option>
+                <option value="memo-142">ختم المذكرة 142-08</option>
+                <option value="geometric-rosette">شمسية زليجية</option>
               </select>
 
               <span className="text-slate-300" aria-hidden="true">|</span>

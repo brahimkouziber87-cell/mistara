@@ -227,6 +227,7 @@ export default function App() {
       styleConfig: savedTpl.styleConfig,
       headerConfig: {
         ...prev.headerConfig,
+        layout: savedTpl.headerConfig.layout || prev.headerConfig.layout,
         reportTitle: savedTpl.headerConfig.reportTitle,
         ministryLine:
           savedTpl.headerConfig.ministryLine || prev.headerConfig.ministryLine,

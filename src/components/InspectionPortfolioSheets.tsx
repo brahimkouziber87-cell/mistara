@@ -66,13 +66,16 @@ export const InspectionCoverSheet: React.FC<InspectionCoverSheetProps> = ({
       styleConfig={template.styleConfig}
       dir={labels.dir}
       className={fontClass}
-      innerPaddingClass="p-[5.5mm]"
+      innerPaddingClass="p-[4.2mm]"
     >
-      <div className="space-y-4">
-        {/* Institutional Header */}
+      <div className="space-y-3.5">
+        {/* Institutional Header Frame */}
         <header
-          className="flex items-start justify-between border-b-2 pb-3 text-[11px]"
-          style={{ borderColor: accent }}
+          className="flex items-start justify-between rounded-[4px] border p-2.5 text-[10.5px]"
+          style={{
+            borderColor: `${accent}45`,
+            backgroundColor: `${accent}04`,
+          }}
         >
           <div className="space-y-0.5">
             <div className="font-extrabold text-slate-900">{labels.countryLine}</div>
@@ -103,15 +106,22 @@ export const InspectionCoverSheet: React.FC<InspectionCoverSheetProps> = ({
           </div>
         </header>
 
-        {/* Central Portfolio Title Banner */}
+        {/* Central Portfolio Title Cartouche */}
         <div
-          className="rounded-lg border-2 px-6 py-5 text-center"
-          style={{ borderColor: accent, backgroundColor: `${accent}08` }}
+          className="rounded-[4px] border px-6 py-4 text-center"
+          style={{
+            borderColor: `${accent}55`,
+            borderRightWidth: '3.5px',
+            borderLeftWidth: '3.5px',
+            borderRightColor: accent,
+            borderLeftColor: accent,
+            backgroundColor: `${accent}08`,
+          }}
         >
           <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: secondary }}>
             {labels.memoRefLabel}
           </div>
-          <h1 className="mt-1.5 text-xl font-extrabold" style={{ color: accent }}>
+          <h1 className="mt-1 text-xl font-extrabold" style={{ color: accent }}>
             {labels.inspectionCoverTitle}
           </h1>
           <p className="mt-1 text-xs font-medium text-slate-600">
@@ -314,11 +324,25 @@ export const InspectionCoverSheet: React.FC<InspectionCoverSheetProps> = ({
           })}
         </div>
 
-        <footer className="flex items-center justify-between border-t border-slate-200 pt-1.5 text-[9px] text-slate-500">
-          <span>
+        <footer
+          className="flex items-center justify-between rounded-[3px] border px-2.5 py-0.5 text-[9px] text-slate-600"
+          style={{
+            borderColor: `${accent}35`,
+            backgroundColor: `${accent}06`,
+          }}
+        >
+          <span className="font-medium">
             {labels.footerBrand} · {labels.footerCompliance}
           </span>
-          <span className="font-mono tabular-nums">{labels.pageOfTotal(1, totalPages)}</span>
+          <span
+            className="rounded-[2px] border bg-white px-1.5 py-[0.5px] font-mono font-bold tabular-nums"
+            style={{
+              borderColor: `${accent}45`,
+              color: accent,
+            }}
+          >
+            {labels.pageOfTotal(1, totalPages)}
+          </span>
         </footer>
       </div>
     </ReportSheetFrame>
@@ -358,12 +382,19 @@ export const ItemMatrixReportSheet: React.FC<ItemMatrixReportSheetProps> = ({
       styleConfig={template.styleConfig}
       dir={labels.dir}
       className={`mt-8 print:mt-0 ${fontClass}`}
-      innerPaddingClass="p-[5mm]"
+      innerPaddingClass="p-[4.2mm]"
     >
       <div className="space-y-4">
         <header
-          className="flex items-center justify-between border-b-2 pb-2 text-[10.5px]"
-          style={{ borderColor: accent }}
+          className="flex items-center justify-between rounded-[4px] border px-3 py-1.5 text-[10.5px]"
+          style={{
+            borderColor: `${accent}55`,
+            borderRightWidth: '3.5px',
+            borderLeftWidth: '3.5px',
+            borderRightColor: accent,
+            borderLeftColor: accent,
+            backgroundColor: `${accent}07`,
+          }}
         >
           <div>
             <div className="font-extrabold" style={{ color: accent }}>
@@ -463,11 +494,25 @@ export const ItemMatrixReportSheet: React.FC<ItemMatrixReportSheetProps> = ({
         </table>
       </div>
 
-      <footer className="mt-4 flex items-center justify-between border-t border-slate-200 pt-1.5 text-[9px] text-slate-500">
-        <span>
+      <footer
+        className="mt-4 flex items-center justify-between rounded-[3px] border px-2.5 py-0.5 text-[9px] text-slate-600"
+        style={{
+          borderColor: `${accent}35`,
+          backgroundColor: `${accent}06`,
+        }}
+      >
+        <span className="font-medium">
           {labels.footerBrand} · {labels.itemMatrixTitle}
         </span>
-        <span className="font-mono tabular-nums">{labels.pageOfTotal(pageNumber, totalPages)}</span>
+        <span
+          className="rounded-[2px] border bg-white px-1.5 py-[0.5px] font-mono font-bold tabular-nums"
+          style={{
+            borderColor: `${accent}45`,
+            color: accent,
+          }}
+        >
+          {labels.pageOfTotal(pageNumber, totalPages)}
+        </span>
       </footer>
     </ReportSheetFrame>
   );
@@ -505,12 +550,19 @@ export const LongitudinalSummaryReportSheet: React.FC<LongitudinalSummaryReportS
       styleConfig={template.styleConfig}
       dir={labels.dir}
       className={`mt-8 print:mt-0 ${fontClass}`}
-      innerPaddingClass="p-[5mm]"
+      innerPaddingClass="p-[4.2mm]"
     >
       <div className="space-y-4">
         <header
-          className="flex items-center justify-between border-b-2 pb-2 text-[10.5px]"
-          style={{ borderColor: accent }}
+          className="flex items-center justify-between rounded-[4px] border px-3 py-1.5 text-[10.5px]"
+          style={{
+            borderColor: `${accent}55`,
+            borderRightWidth: '3.5px',
+            borderLeftWidth: '3.5px',
+            borderRightColor: accent,
+            borderLeftColor: accent,
+            backgroundColor: `${accent}07`,
+          }}
         >
           <div>
             <div className="font-extrabold" style={{ color: accent }}>
@@ -682,11 +734,25 @@ export const LongitudinalSummaryReportSheet: React.FC<LongitudinalSummaryReportS
         })()}
       </div>
 
-      <footer className="mt-3 flex items-center justify-between border-t border-slate-200 pt-1.5 text-[9px] text-slate-500">
-        <span>
+      <footer
+        className="mt-3 flex items-center justify-between rounded-[3px] border px-2.5 py-0.5 text-[9px] text-slate-600"
+        style={{
+          borderColor: `${accent}35`,
+          backgroundColor: `${accent}06`,
+        }}
+      >
+        <span className="font-medium">
           {labels.footerBrand} · {labels.longitudinalSheetTitle}
         </span>
-        <span className="font-mono tabular-nums">{labels.pageOfTotal(pageNumber, totalPages)}</span>
+        <span
+          className="rounded-[2px] border bg-white px-1.5 py-[0.5px] font-mono font-bold tabular-nums"
+          style={{
+            borderColor: `${accent}45`,
+            color: accent,
+          }}
+        >
+          {labels.pageOfTotal(pageNumber, totalPages)}
+        </span>
       </footer>
     </ReportSheetFrame>
   );
@@ -738,12 +804,19 @@ export const PostRemediationImpactReportSheet: React.FC<
       styleConfig={template.styleConfig}
       dir={labels.dir}
       className={`mt-8 print:mt-0 ${fontClass}`}
-      innerPaddingClass="p-[5mm]"
+      innerPaddingClass="p-[4.2mm]"
     >
       <div className="space-y-4">
         <header
-          className="flex items-center justify-between border-b-2 pb-2 text-[10.5px]"
-          style={{ borderColor: accent }}
+          className="flex items-center justify-between rounded-[4px] border px-3 py-1.5 text-[10.5px]"
+          style={{
+            borderColor: `${accent}55`,
+            borderRightWidth: '3.5px',
+            borderLeftWidth: '3.5px',
+            borderRightColor: accent,
+            borderLeftColor: accent,
+            backgroundColor: `${accent}07`,
+          }}
         >
           <div>
             <div className="font-extrabold" style={{ color: accent }}>
@@ -884,11 +957,25 @@ export const PostRemediationImpactReportSheet: React.FC<
         )}
       </div>
 
-      <footer className="mt-3 flex items-center justify-between border-t border-slate-200 pt-1.5 text-[9px] text-slate-500">
-        <span>
+      <footer
+        className="mt-3 flex items-center justify-between rounded-[3px] border px-2.5 py-0.5 text-[9px] text-slate-600"
+        style={{
+          borderColor: `${accent}35`,
+          backgroundColor: `${accent}06`,
+        }}
+      >
+        <span className="font-medium">
           {labels.footerBrand} · {labels.postImpactTitle}
         </span>
-        <span className="font-mono tabular-nums">{labels.pageOfTotal(pageNumber, totalPages)}</span>
+        <span
+          className="rounded-[2px] border bg-white px-1.5 py-[0.5px] font-mono font-bold tabular-nums"
+          style={{
+            borderColor: `${accent}45`,
+            color: accent,
+          }}
+        >
+          {labels.pageOfTotal(pageNumber, totalPages)}
+        </span>
       </footer>
     </ReportSheetFrame>
   );

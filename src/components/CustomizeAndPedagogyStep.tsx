@@ -39,7 +39,10 @@ import {
   MassarMetadata,
   ReportFontFamily,
   ReportFontScale,
+  ReportFrameCornerOrnament,
   ReportFrameStyle,
+  ReportFrameThickness,
+  ReportFrameWatermark,
   ReportLanguage,
   ReportSectionType,
   ReportTemplateSchema,
@@ -2035,171 +2038,442 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
 
                 {/* Curated A4 Page Frame Selector */}
                 <div className="mt-5 border-t border-slate-100 pt-4">
-                  <div className="mb-2.5 flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-bold text-slate-800">
-                      إطار الورقة الخارجي للتقرير (A4 Frame)
-                    </h3>
-                      <span className="text-[11px] text-slate-500">
-                        مضبوط داخل هوامش الطباعة لعدم الاقتطاع
-                      </span>
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-xs font-bold text-slate-800">
+                        إطار التقرير الخارجي للورقة (A4 Print-Safe Architectural Frame)
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        8 أنماط هندسية ورسمية محيطة بصفحات المذكرة وكشف النقط والمرفقات بهوامش طباعة آمنة (2.8mm – 4.2mm)
+                      </p>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-                      {REPORT_FRAME_OPTIONS.map((frameOpt) => {
-                        const activeFrame = resolveReportFrameStyle(template.styleConfig);
-                        const isSelected = activeFrame === frameOpt.id;
-                        const primary = template.styleConfig.accentColor || '#1e3a8a';
-                        const secondary = template.styleConfig.secondaryAccent || '#0f766e';
-                        return (
-                          <button
-                            key={frameOpt.id}
-                            type="button"
-                            onClick={() =>
-                              onUpdateTemplate((prev) => ({
-                                ...prev,
-                                styleConfig: {
-                                  ...prev.styleConfig,
-                                  frameStyle: frameOpt.id as ReportFrameStyle,
-                                  showOuterFrame: frameOpt.id !== 'none',
-                                },
-                              }))
-                            }
-                            className={`flex flex-col items-center rounded-xl border p-2.5 text-center transition-all cursor-pointer ${
-                              isSelected
-                                ? 'border-teal-700 bg-teal-50/45 ring-2 ring-teal-700/15'
-                                : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-                            }`}
-                          >
-                            {/* Miniature A4 Frame Preview */}
-                            <div className="mb-2 flex h-12 w-10 items-center justify-center rounded-[2px] border border-slate-200 bg-white p-1 shadow-2xs">
-                              {frameOpt.id === 'double-inset' && (
+                    <span className="rounded border border-teal-200 bg-teal-50/70 px-2 py-0.5 text-[10.5px] font-semibold text-teal-900">
+                      تحكم مستقل عن أشرطة الأقسام الداخلية
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {REPORT_FRAME_OPTIONS.map((frameOpt) => {
+                      const activeFrame = resolveReportFrameStyle(template.styleConfig);
+                      const isSelected = activeFrame === frameOpt.id;
+                      const primary = template.styleConfig.accentColor || '#1e3a8a';
+                      const secondary = template.styleConfig.secondaryAccent || '#0f766e';
+                      return (
+                        <button
+                          key={frameOpt.id}
+                          type="button"
+                          onClick={() =>
+                            onUpdateTemplate((prev) => ({
+                              ...prev,
+                              styleConfig: {
+                                ...prev.styleConfig,
+                                frameStyle: frameOpt.id as ReportFrameStyle,
+                                showOuterFrame: frameOpt.id !== 'none',
+                              },
+                            }))
+                          }
+                          className={`flex flex-col items-center rounded-xl border p-2.5 text-center transition-all cursor-pointer ${
+                            isSelected
+                              ? 'border-teal-700 bg-teal-50/45 ring-2 ring-teal-700/15'
+                              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
+                          }`}
+                        >
+                          {/* Miniature A4 Frame Preview */}
+                          <div className="mb-2 flex h-13 w-10 items-center justify-center rounded-[2px] border border-slate-200 bg-white p-1 shadow-2xs">
+                            {frameOpt.id === 'double-inset' && (
+                              <div
+                                className="relative flex h-full w-full flex-col p-[1.5px]"
+                                style={{ border: `1.5px solid ${primary}` }}
+                              >
                                 <div
-                                  className="flex h-full w-full flex-col p-[1.5px]"
-                                  style={{ border: `1.5px solid ${primary}` }}
-                                >
-                                  <div
-                                    className="h-[2px] w-full mb-[1.5px]"
-                                    style={{
-                                      background: `linear-gradient(90deg, ${primary}, ${secondary})`,
-                                    }}
-                                  />
-                                  <div
-                                    className="flex-1"
-                                    style={{ border: `0.75px solid ${primary}55` }}
-                                  />
-                                </div>
-                              )}
-                              {frameOpt.id === 'royal-corners' && (
+                                  className="h-[2px] w-full mb-[1.5px]"
+                                  style={{
+                                    background: `linear-gradient(90deg, ${primary}, ${secondary})`,
+                                  }}
+                                />
                                 <div
-                                  className="relative h-full w-full"
-                                  style={{ border: `1px solid ${primary}55` }}
+                                  className="relative flex-1"
+                                  style={{ border: `0.75px solid ${primary}66` }}
                                 >
                                   <span
-                                    className="absolute -top-[1px] -right-[1px] h-2 w-2"
+                                    className="absolute top-0 right-0 h-1.5 w-1.5"
                                     style={{
-                                      borderTop: `2px solid ${primary}`,
-                                      borderRight: `2px solid ${primary}`,
+                                      borderTop: `1.5px solid ${secondary}`,
+                                      borderRight: `1.5px solid ${secondary}`,
                                     }}
                                   />
                                   <span
-                                    className="absolute -top-[1px] -left-[1px] h-2 w-2"
+                                    className="absolute top-0 left-0 h-1.5 w-1.5"
                                     style={{
-                                      borderTop: `2px solid ${primary}`,
-                                      borderLeft: `2px solid ${primary}`,
+                                      borderTop: `1.5px solid ${secondary}`,
+                                      borderLeft: `1.5px solid ${secondary}`,
                                     }}
                                   />
                                   <span
-                                    className="absolute -bottom-[1px] -right-[1px] h-2 w-2"
+                                    className="absolute bottom-0 right-0 h-1.5 w-1.5"
                                     style={{
-                                      borderBottom: `2px solid ${primary}`,
-                                      borderRight: `2px solid ${primary}`,
+                                      borderBottom: `1.5px solid ${secondary}`,
+                                      borderRight: `1.5px solid ${secondary}`,
                                     }}
                                   />
                                   <span
-                                    className="absolute -bottom-[1px] -left-[1px] h-2 w-2"
+                                    className="absolute bottom-0 left-0 h-1.5 w-1.5"
                                     style={{
-                                      borderBottom: `2px solid ${primary}`,
-                                      borderLeft: `2px solid ${primary}`,
+                                      borderBottom: `1.5px solid ${secondary}`,
+                                      borderLeft: `1.5px solid ${secondary}`,
                                     }}
                                   />
                                 </div>
-                              )}
-                              {frameOpt.id === 'classic-double' && (
+                              </div>
+                            )}
+                            {frameOpt.id === 'moroccan-arabesque' && (
+                              <div
+                                className="relative flex h-full w-full flex-col p-[1.5px]"
+                                style={{ border: `1.5px solid ${primary}` }}
+                              >
+                                <div
+                                  className="mb-[1.5px] h-[2px] w-full"
+                                  style={{
+                                    background: `repeating-linear-gradient(90deg, ${primary} 0px, ${primary} 3px, ${secondary} 3px, ${secondary} 6px)`,
+                                  }}
+                                />
+                                <div
+                                  className="relative flex-1"
+                                  style={{ border: `0.85px solid ${secondary}80` }}
+                                >
+                                  <span
+                                    className="absolute -top-[2px] -right-[2px] h-1.5 w-1.5 rotate-45"
+                                    style={{
+                                      backgroundColor: secondary,
+                                      border: `0.5px solid ${primary}`,
+                                    }}
+                                  />
+                                  <span
+                                    className="absolute -top-[2px] -left-[2px] h-1.5 w-1.5 rotate-45"
+                                    style={{
+                                      backgroundColor: secondary,
+                                      border: `0.5px solid ${primary}`,
+                                    }}
+                                  />
+                                  <span
+                                    className="absolute -bottom-[2px] -right-[2px] h-1.5 w-1.5 rotate-45"
+                                    style={{
+                                      backgroundColor: secondary,
+                                      border: `0.5px solid ${primary}`,
+                                    }}
+                                  />
+                                  <span
+                                    className="absolute -bottom-[2px] -left-[2px] h-1.5 w-1.5 rotate-45"
+                                    style={{
+                                      backgroundColor: secondary,
+                                      border: `0.5px solid ${primary}`,
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            {frameOpt.id === 'royal-corners' && (
+                              <div
+                                className="relative h-full w-full p-[1.5px]"
+                                style={{ border: `1px solid ${primary}55` }}
+                              >
                                 <div
                                   className="h-full w-full"
-                                  style={{ border: `3px double ${primary}` }}
+                                  style={{ border: `0.5px solid ${primary}30` }}
                                 />
-                              )}
-                              {frameOpt.id === 'top-bottom-bands' && (
-                                <div className="flex h-full w-full flex-col justify-between">
+                                <span
+                                  className="absolute top-0 right-0 h-2 w-2"
+                                  style={{
+                                    borderTop: `2px solid ${primary}`,
+                                    borderRight: `2px solid ${primary}`,
+                                  }}
+                                />
+                                <span
+                                  className="absolute top-0 left-0 h-2 w-2"
+                                  style={{
+                                    borderTop: `2px solid ${primary}`,
+                                    borderLeft: `2px solid ${primary}`,
+                                  }}
+                                />
+                                <span
+                                  className="absolute bottom-0 right-0 h-2 w-2"
+                                  style={{
+                                    borderBottom: `2px solid ${primary}`,
+                                    borderRight: `2px solid ${primary}`,
+                                  }}
+                                />
+                                <span
+                                  className="absolute bottom-0 left-0 h-2 w-2"
+                                  style={{
+                                    borderBottom: `2px solid ${primary}`,
+                                    borderLeft: `2px solid ${primary}`,
+                                  }}
+                                />
+                              </div>
+                            )}
+                            {frameOpt.id === 'certificate-guilloche' && (
+                              <div
+                                className="h-full w-full p-[1px]"
+                                style={{ border: `1.5px solid ${primary}` }}
+                              >
+                                <div
+                                  className="h-full w-full p-[1px]"
+                                  style={{ border: `1px dotted ${secondary}` }}
+                                >
                                   <div
-                                    className="h-[3px] w-full"
-                                    style={{
-                                      background: `linear-gradient(90deg, ${primary}, ${secondary})`,
-                                    }}
-                                  />
-                                  <div className="mx-1 space-y-1">
-                                    <div className="h-[2px] w-full bg-slate-200" />
-                                    <div className="h-[2px] w-2/3 bg-slate-200" />
-                                  </div>
-                                  <div
-                                    className="h-[2px] w-full"
-                                    style={{
-                                      background: `linear-gradient(90deg, ${secondary}, ${primary})`,
-                                    }}
+                                    className="h-full w-full"
+                                    style={{ border: `0.6px solid ${primary}65` }}
                                   />
                                 </div>
-                              )}
-                              {frameOpt.id === 'none' && (
-                                <div className="flex h-full w-full flex-col justify-center gap-1 px-1">
+                              </div>
+                            )}
+                            {frameOpt.id === 'classic-double' && (
+                              <div
+                                className="h-full w-full p-[1.5px]"
+                                style={{ border: `3px double ${primary}` }}
+                              >
+                                <div
+                                  className="h-full w-full"
+                                  style={{ border: `0.5px solid ${primary}40` }}
+                                />
+                              </div>
+                            )}
+                            {frameOpt.id === 'architectural-grid' && (
+                              <div
+                                className="relative h-full w-full p-[1.5px]"
+                                style={{ border: `1.25px solid ${primary}` }}
+                              >
+                                <span
+                                  className="absolute top-0 left-1/2 h-[2.5px] w-[1px] -translate-x-1/2"
+                                  style={{ backgroundColor: secondary }}
+                                />
+                                <span
+                                  className="absolute bottom-0 left-1/2 h-[2.5px] w-[1px] -translate-x-1/2"
+                                  style={{ backgroundColor: secondary }}
+                                />
+                                <span
+                                  className="absolute top-1/2 right-0 h-[1px] w-[2.5px] -translate-y-1/2"
+                                  style={{ backgroundColor: secondary }}
+                                />
+                                <span
+                                  className="absolute top-1/2 left-0 h-[1px] w-[2.5px] -translate-y-1/2"
+                                  style={{ backgroundColor: secondary }}
+                                />
+                                <div
+                                  className="h-full w-full"
+                                  style={{ border: `0.65px solid ${primary}55` }}
+                                />
+                              </div>
+                            )}
+                            {frameOpt.id === 'top-bottom-bands' && (
+                              <div
+                                className="flex h-full w-full flex-col justify-between"
+                                style={{
+                                  borderRight: `1px solid ${primary}40`,
+                                  borderLeft: `1px solid ${primary}40`,
+                                }}
+                              >
+                                <div
+                                  className="h-[3px] w-full"
+                                  style={{
+                                    background: `linear-gradient(90deg, ${primary}, ${secondary})`,
+                                  }}
+                                />
+                                <div className="mx-1 space-y-1">
                                   <div className="h-[2px] w-full bg-slate-200" />
-                                  <div className="h-[2px] w-3/4 bg-slate-200" />
-                                  <div className="h-[2px] w-1/2 bg-slate-200" />
+                                  <div className="h-[2px] w-2/3 bg-slate-200" />
                                 </div>
-                              )}
-                            </div>
-                            <span className="text-[11px] font-bold text-slate-900 leading-tight">
-                              {frameOpt.name}
-                            </span>
-                            <span className="mt-0.5 text-[9.5px] leading-snug text-slate-500 line-clamp-2">
-                              {frameOpt.description}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                                <div
+                                  className="h-[2px] w-full"
+                                  style={{
+                                    background: `linear-gradient(90deg, ${secondary}, ${primary})`,
+                                  }}
+                                />
+                              </div>
+                            )}
+                            {frameOpt.id === 'none' && (
+                              <div className="flex h-full w-full flex-col justify-center gap-1 px-1">
+                                <div className="h-[2px] w-full bg-slate-200" />
+                                <div className="h-[2px] w-3/4 bg-slate-200" />
+                                <div className="h-[2px] w-1/2 bg-slate-200" />
+                              </div>
+                            )}
+                          </div>
+                          <span className="text-[11px] font-bold text-slate-900 leading-tight">
+                            {frameOpt.name}
+                          </span>
+                          <span className="mt-0.5 text-[9.5px] leading-snug text-slate-500 line-clamp-2">
+                            {frameOpt.description}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  {/* Live Compact Typography, Color & Frame Specimen */}
-                  {(() => {
-                    const activeFont =
-                      REPORT_FONT_OPTIONS.find((f) => f.id === template.styleConfig.fontFamily) ||
-                      REPORT_FONT_OPTIONS[0];
-                    const activeFrame = resolveReportFrameStyle(template.styleConfig);
-                    const primary = template.styleConfig.accentColor || '#1e3a8a';
-                    const secondary = template.styleConfig.secondaryAccent || '#0f766e';
-                    return (
-                      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+                  {/* Frame Enrichment Details Bar (سُمك الإطار، زخرفة الزوايا، تاج المحور، والعلامة المائية) */}
+                  <div className="mt-3.5 grid grid-cols-1 gap-3 rounded-xl border border-slate-200/90 bg-slate-50/75 p-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                        سُمك خطوط الإطار
+                      </label>
+                      <select
+                        value={template.styleConfig.frameThickness || 'standard'}
+                        onChange={(e) =>
+                          onUpdateTemplate((prev) => ({
+                            ...prev,
+                            styleConfig: {
+                              ...prev.styleConfig,
+                              frameThickness: e.target.value as ReportFrameThickness,
+                            },
+                          }))
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-teal-700 focus:outline-none"
+                      >
+                        <option value="fine">رفيع هندسي دقيق (0.8x)</option>
+                        <option value="standard">قياسي متوازن (1.0x)</option>
+                        <option value="bold">عريض رسمي بارز (1.35x)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                        زخرفة زوايا الإطار
+                      </label>
+                      <select
+                        value={
+                          template.styleConfig.frameCornerOrnament ||
+                          (resolveReportFrameStyle(template.styleConfig) === 'moroccan-arabesque'
+                            ? 'moroccan-star'
+                            : 'geometric')
+                        }
+                        onChange={(e) =>
+                          onUpdateTemplate((prev) => ({
+                            ...prev,
+                            styleConfig: {
+                              ...prev.styleConfig,
+                              frameCornerOrnament: e.target.value as ReportFrameCornerOrnament,
+                            },
+                          }))
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-teal-700 focus:outline-none"
+                      >
+                        <option value="geometric">زوايا هندسية رسمية (L-Corners)</option>
+                        <option value="moroccan-star">نجمة مغربية ثمانية (Rub el Hizb)</option>
+                        <option value="minimal">خطوط صافية بدون زخرفة زوايا</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                        تاج محور الإطار (Keystone Crest)
+                      </label>
+                      <select
+                        value={template.styleConfig.frameKeystoneCrest === false ? 'hidden' : 'visible'}
+                        onChange={(e) =>
+                          onUpdateTemplate((prev) => ({
+                            ...prev,
+                            styleConfig: {
+                              ...prev.styleConfig,
+                              frameKeystoneCrest: e.target.value === 'visible',
+                            },
+                          }))
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-teal-700 focus:outline-none"
+                      >
+                        <option value="visible">مفعّل في منتصف الحد العلوي والسفلي</option>
+                        <option value="hidden">مخفي (خطوط إطار متصلة)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                        العلامة المائية الخلفية للورقة
+                      </label>
+                      <select
+                        value={template.styleConfig.frameWatermark || 'none'}
+                        onChange={(e) =>
+                          onUpdateTemplate((prev) => ({
+                            ...prev,
+                            styleConfig: {
+                              ...prev.styleConfig,
+                              frameWatermark: e.target.value as ReportFrameWatermark,
+                            },
+                          }))
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:border-teal-700 focus:outline-none"
+                      >
+                        <option value="none">بدون علامة مائية خلفية</option>
+                        <option value="ministry-emblem">شعار النجمة المغربية والإطار الوطني</option>
+                        <option value="memo-142">ختم المذكرة الوزارية 142-08</option>
+                        <option value="geometric-rosette">شمسية زليجية مغربية هندسية</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Compact Typography, Color & Frame Specimen */}
+                {(() => {
+                  const activeFont =
+                    REPORT_FONT_OPTIONS.find((f) => f.id === template.styleConfig.fontFamily) ||
+                    REPORT_FONT_OPTIONS[0];
+                  const activeFrame = resolveReportFrameStyle(template.styleConfig);
+                  const activeFrameOption =
+                    REPORT_FRAME_OPTIONS.find((f) => f.id === activeFrame) ||
+                    REPORT_FRAME_OPTIONS[0];
+                  const primary = template.styleConfig.accentColor || '#1e3a8a';
+                  const secondary = template.styleConfig.secondaryAccent || '#0f766e';
+                  const ornamentLabel =
+                    (template.styleConfig.frameCornerOrnament ||
+                      (activeFrame === 'moroccan-arabesque' ? 'moroccan-star' : 'geometric')) ===
+                    'moroccan-star'
+                      ? 'نجمة مغربية ثمانية'
+                      : (template.styleConfig.frameCornerOrnament || 'geometric') === 'minimal'
+                      ? 'زوايا صافية'
+                      : 'زوايا هندسية';
+                  return (
+                    <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+                      <div
+                        className={`relative overflow-hidden rounded-[4px] bg-white ${activeFont.cssClass}`}
+                        style={
+                          activeFrame === 'classic-double'
+                            ? { border: `4px double ${primary}`, padding: '2px' }
+                            : activeFrame === 'certificate-guilloche'
+                            ? { border: `2px solid ${primary}`, padding: '2px' }
+                            : activeFrame === 'double-inset' || activeFrame === 'moroccan-arabesque'
+                            ? { border: `1.5px solid ${primary}`, padding: '3px' }
+                            : activeFrame === 'royal-corners' || activeFrame === 'architectural-grid'
+                            ? { border: `1.25px solid ${primary}80`, padding: '3px' }
+                            : activeFrame === 'top-bottom-bands'
+                            ? {
+                                borderTop: `3px solid ${primary}`,
+                                borderBottom: `2.5px solid ${secondary}`,
+                                borderRight: `1px solid ${primary}40`,
+                                borderLeft: `1px solid ${primary}40`,
+                              }
+                            : { border: `1px solid ${primary}30` }
+                        }
+                      >
                         <div
-                          className={`relative overflow-hidden rounded-[4px] bg-white ${activeFont.cssClass}`}
+                          className="rounded-[2px]"
                           style={
-                            activeFrame === 'classic-double'
-                              ? { border: `4px double ${primary}` }
-                              : activeFrame === 'double-inset'
-                              ? { border: `1.5px solid ${primary}`, padding: '2px' }
-                              : activeFrame === 'royal-corners'
-                              ? { border: `1px solid ${primary}60`, padding: '2px' }
-                              : { border: `1px solid ${primary}30` }
+                            activeFrame === 'certificate-guilloche'
+                              ? { border: `1px dotted ${secondary}` }
+                              : activeFrame === 'double-inset' ||
+                                activeFrame === 'moroccan-arabesque' ||
+                                activeFrame === 'royal-corners' ||
+                                activeFrame === 'architectural-grid'
+                              ? { border: `0.75px solid ${primary}50` }
+                              : undefined
                           }
                         >
                           <div
-                            className="flex items-center justify-between px-3 py-1.5 text-xs font-bold text-white"
+                            className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-xs font-bold text-white"
                             style={{
                               background: `linear-gradient(to left, ${primary} 0%, ${secondary} 100%)`,
                             }}
                           >
                             <span>معاينة حية للإخراج: {template.headerConfig.reportTitle}</span>
                             <span className="font-mono text-[11px] tabular-nums opacity-95">
-                              {activeFont.name}
+                              {activeFrameOption.name} · {ornamentLabel} · {activeFont.name}
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs text-slate-800">
@@ -2218,14 +2492,38 @@ export const CustomizeAndPedagogyStep: React.FC<CustomizeAndPedagogyStepProps> =
                           </div>
                         </div>
                       </div>
-                    );
-                  })()}
+                    </div>
+                  );
+                })()}
 
-                {/* Layout Style, Table Headers & Chart Type */}
-                <div className="mt-5 grid grid-cols-1 gap-3.5 border-t border-slate-100 pt-4 sm:grid-cols-3">
+                {/* Header Frame Layout, Section Banner Style, Table Headers & Chart Type */}
+                <div className="mt-5 grid grid-cols-1 gap-3.5 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-slate-700">
-                      أسلوب عناوين الأقسام
+                      تخطيط إطار الترويسة الوزارية
+                    </label>
+                    <select
+                      value={template.headerConfig.layout}
+                      onChange={(e) =>
+                        onUpdateTemplate((prev) => ({
+                          ...prev,
+                          headerConfig: {
+                            ...prev.headerConfig,
+                            layout: e.target
+                              .value as ReportTemplateSchema['headerConfig']['layout'],
+                          },
+                        }))
+                      }
+                      className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 transition-colors focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 focus:outline-none"
+                    >
+                      <option value="three-column-moroccan">ترويسة مغربية ثلاثية مؤطرة</option>
+                      <option value="two-column">ترويسة ثنائية متقابلة مؤطرة</option>
+                      <option value="centered">ترويسة رسمية ممركزة مؤطرة</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      أسلوب عناوين الأقسام الداخلية
                     </label>
                     <select
                       value={template.styleConfig.borderStyle}

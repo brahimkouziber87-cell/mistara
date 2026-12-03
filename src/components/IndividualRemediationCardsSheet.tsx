@@ -651,10 +651,17 @@ export const IndividualRemediationCardsSheet: React.FC<
             className={`${currentPageNumber > 1 ? 'mt-8 print:mt-0' : ''} ${fontClass}`}
             innerPaddingClass="p-[3.2mm]"
           >
-            {/* Sheet Top Header */}
+            {/* Sheet Top Header Cartouche */}
             <header
-              className="shrink-0 flex items-center justify-between border-b-2 pb-1 text-[9.5px]"
-              style={{ borderColor: accent }}
+              className="shrink-0 flex items-center justify-between rounded-[3px] border px-2.5 py-1 text-[9.5px]"
+              style={{
+                borderColor: `${accent}55`,
+                borderRightWidth: '3px',
+                borderLeftWidth: '3px',
+                borderRightColor: accent,
+                borderLeftColor: accent,
+                backgroundColor: `${accent}07`,
+              }}
             >
               <div className="flex items-center gap-1.5">
                 <span className="font-extrabold" style={{ color: accent }}>
@@ -675,7 +682,10 @@ export const IndividualRemediationCardsSheet: React.FC<
                 </span>
                 <span className="text-slate-400">·</span>
                 <span>{metadata.examNumber}</span>
-                <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[8.5px] font-bold text-slate-700">
+                <span
+                  className="rounded-[2px] border bg-white px-1.5 py-0.5 font-mono text-[8.5px] font-bold"
+                  style={{ borderColor: `${accent}40`, color: accent }}
+                >
                   {labels.cardBoardCounter(pageIdx + 1, pages.length)}
                 </span>
               </div>
@@ -1101,12 +1111,24 @@ export const IndividualRemediationCardsSheet: React.FC<
             </div>
 
             {/* Sheet Bottom Footer */}
-            <footer className="shrink-0 flex items-center justify-between border-t border-slate-200 pt-1 text-[8.5px] text-slate-500">
-              <span>
+            <footer
+              className="shrink-0 flex items-center justify-between rounded-[3px] border px-2.5 py-0.5 text-[8.5px] text-slate-600"
+              style={{
+                borderColor: `${accent}35`,
+                backgroundColor: `${accent}06`,
+              }}
+            >
+              <span className="font-medium">
                 {labels.footerBrand} · {labels.cardsHeaderTitle} ({targetStudents.length}) ·{' '}
                 {metadata.examNumber} {metadata.className ? `(${metadata.className})` : ''}
               </span>
-              <span className="font-mono tabular-nums">
+              <span
+                className="rounded-[2px] border bg-white px-1.5 py-[0.5px] font-mono font-bold tabular-nums"
+                style={{
+                  borderColor: `${accent}45`,
+                  color: accent,
+                }}
+              >
                 {labels.pageOfTotal(currentPageNumber, computedTotalPages)}
               </span>
             </footer>

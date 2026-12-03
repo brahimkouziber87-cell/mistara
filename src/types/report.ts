@@ -188,10 +188,23 @@ export type ReportFontScale = 'compact' | 'standard' | 'comfortable';
 
 export type ReportFrameStyle =
   | 'double-inset'
+  | 'moroccan-arabesque'
   | 'royal-corners'
+  | 'certificate-guilloche'
   | 'classic-double'
+  | 'architectural-grid'
   | 'top-bottom-bands'
   | 'none';
+
+export type ReportFrameThickness = 'fine' | 'standard' | 'bold';
+
+export type ReportFrameCornerOrnament = 'geometric' | 'moroccan-star' | 'minimal';
+
+export type ReportFrameWatermark =
+  | 'none'
+  | 'ministry-emblem'
+  | 'memo-142'
+  | 'geometric-rosette';
 
 export type ChartColorMode = 'theme-harmonized' | 'semantic';
 
@@ -204,6 +217,10 @@ export interface TemplateStyleConfig {
   tableStripeTint?: boolean;
   borderStyle: 'official-double' | 'classic-grid' | 'modern-minimal' | 'section-banners';
   frameStyle?: ReportFrameStyle;
+  frameThickness?: ReportFrameThickness;
+  frameCornerOrnament?: ReportFrameCornerOrnament;
+  frameWatermark?: ReportFrameWatermark;
+  frameKeystoneCrest?: boolean;
   fontFamily: ReportFontFamily;
   fontScale?: ReportFontScale;
   showOuterFrame: boolean;
